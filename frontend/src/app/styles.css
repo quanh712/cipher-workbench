@@ -154,11 +154,14 @@ textarea,
 }
 .nav__inner {
   width: min(1180px, calc(100% - 40px));
-  height: 64px;
+  min-height: 72px;
   margin: auto;
+  padding-block: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
 }
 .logo {
   color: inherit;
@@ -216,7 +219,7 @@ textarea,
     transform: rotate(360deg);
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 560px) {
   .logo .brand-name {
     display: grid;
     gap: 1px;
@@ -227,6 +230,8 @@ textarea,
     width: 32px;
     height: 32px;
   }
+}
+@media (max-width: 420px) {
   .hero .cipher-mark {
     width: 36px;
     height: 36px;
@@ -237,8 +242,10 @@ textarea,
 }
 .nav__actions {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  margin-inline-start: auto;
 }
 .theme-toggle,
 .refresh-button {
@@ -252,6 +259,7 @@ textarea,
   color: var(--control-text);
 }
 .theme-toggle {
+  flex: 0 0 auto;
   width: 34px;
   height: 34px;
   padding: 0;
@@ -269,6 +277,7 @@ textarea,
   padding: 7px 11px;
   font-size: 13px;
   font-weight: 650;
+  white-space: nowrap;
 }
 .theme-toggle:hover,
 .refresh-button:hover {
@@ -640,6 +649,10 @@ textarea,
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  gap: 8px 12px;
+}
+.section-label + .panel {
+  margin-top: 12px;
 }
 .segmented {
   display: inline-flex;
