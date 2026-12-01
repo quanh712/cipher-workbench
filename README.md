@@ -38,6 +38,13 @@ to receiving the body, not to algorithm execution or hosting cold starts.
 
 History is stored only in the current browser, expires after one hour, and does not retain private keys or original uploaded file contents. Clearing site data removes it. Staging and production use different origins and therefore separate browser histories.
 
+Drafts, selected files, keys and results stay in memory. While any workspace has
+content, the app requests the browser's standard warning before reload or leaving
+the page. Cancel to keep working, or use **Đặt lại tất cả** to discard all drafts.
+Copying or downloading a result does not save its input or keys. Browsers control
+the warning text and may suppress it, especially on mobile; export work before
+leaving. Drafts and private keys are never saved automatically.
+
 ## Local prerequisites
 
 - Node.js 22 and npm

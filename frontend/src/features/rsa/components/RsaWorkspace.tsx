@@ -5,6 +5,7 @@ import type { NoticeState } from "../../../shared/types/cipher";
 import { CipherModeSelector } from "../../../shared/components/CipherModeSelector";
 import { saveBlob } from "../../../shared/utils/download";
 import { useRsaSignature } from "../hooks/useRsaSignature";
+import { useBeforeUnload } from "../../../shared/hooks/useBeforeUnload";
 import { RsaFilePicker } from "./RsaFilePicker";
 import { RsaPemPanel, type RsaPemPanelHandle } from "./RsaPemPanel";
 import { RsaSignaturePanel } from "./RsaSignaturePanel";
@@ -439,6 +440,7 @@ export function RsaWorkspace({
     verification ? "signature" : "encrypt",
   );
   const signature = useRsaSignature(cipher, tab === "signature", verification);
+  useBeforeUnload(Boolean(signature.message || signature.signature || signature.result));
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pemPanel = useRef<RsaPemPanelHandle | null>(null);
   const signatureTab = tab === "signature";

@@ -3,6 +3,7 @@ import { RsaFilePicker } from "./RsaFilePicker";
 import { createPemExample } from "../demo/pemExample";
 import type { PemResult, RsaGateway } from "../services/rsaGateway";
 import { saveBlob } from "../../../shared/utils/download";
+import { useBeforeUnload } from "../../../shared/hooks/useBeforeUnload";
 
 export interface RsaPemPanelHandle {
   loadExample(): Promise<void>;
@@ -30,6 +31,11 @@ export function RsaPemPanel({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [exampleLoaded, setExampleLoaded] = useState(false);
+  useBeforeUnload(
+    Boolean(
+      text || keyFile || file || privateKey || publicKey || passphrase || signature || result,
+    ),
+  );
   const pending = useRef<AbortController | null>(null);
   const revision = useRef(0);
   const [wasActive, setWasActive] = useState(active);

@@ -13,6 +13,30 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.removeItem(HISTORY_KEY);
 });
+it("warns for drafts in hidden workspaces and stops warning after they are cleared", () => {
+  const { unmount } = render(<App />);
+  const leavingWouldLoseWork = () => {
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  expect(leavingWouldLoseWork()).toBe(false);
+  fireEvent.input(screen.getByRole("textbox", { name: "Nội dung đầu vào" }), {
+    target: { value: "Bản nháp chưa lưu" },
+  });
+  expect(leavingWouldLoseWork()).toBe(true);
+  fireEvent.click(screen.getByRole("tab", { name: /Vigenère.*Khả dụng/ }));
+  expect(leavingWouldLoseWork()).toBe(true);
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar.*Khả dụng/ }));
+  fireEvent.input(screen.getByRole("textbox", { name: "Nội dung đầu vào" }), {
+    target: { value: "" },
+  });
+  expect(leavingWouldLoseWork()).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
+  expect(leavingWouldLoseWork()).toBe(true);
+  unmount();
+  expect(leavingWouldLoseWork()).toBe(false);
+});
 it("keeps a completed file preview available after download failure", async () => {
   vi.spyOn(caesarApi, "previewFile").mockResolvedValue({ success: true, result: "DEF" });
   vi.spyOn(caesarApi, "downloadFile").mockRejectedValue(new Error("offline"));

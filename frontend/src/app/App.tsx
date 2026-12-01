@@ -1,4 +1,5 @@
 import { WorkspaceErrorBoundary } from "../shared/components/WorkspaceErrorBoundary";
+import { useBeforeUnload } from "../shared/hooks/useBeforeUnload";
 import { PrivacyPolicy } from "../shared/components/PrivacyPolicy";
 import { getHistoryStorageWarning } from "../features/history/services/browserHistory";
 import { ServerWaitStatus } from "../shared/components/ServerWaitStatus";
@@ -103,6 +104,27 @@ export function App({
   const diffieHellman = useDiffieHellman(
     import.meta.env.VITE_ENABLE_DIFFIE_HELLMAN === "true" ? diffieHellmanGateway : null,
     algorithm === "diffie-hellman" && !showHistory,
+  );
+  useBeforeUnload(
+    [cipher, vigenere, playfair, columnar, des].some((draft) =>
+      Boolean(draft.text || draft.file || draft.key || draft.result),
+    ) ||
+      Boolean(affine.text || affine.file || affine.a || affine.b || affine.result) ||
+      Boolean(
+        hill.text || hill.file || hill.keyword || hill.matrix.flat().some(Boolean) || hill.result,
+      ) ||
+      Boolean(
+        des.iv ||
+        rsa.file ||
+        rsa.key ||
+        rsa.originalLength ||
+        Object.values(rsa.draft).some(Boolean) ||
+        Object.values(rsa.manualKey).some(Boolean) ||
+        Object.values(rsa.inputs).some((input) => Object.values(input).some(Boolean)) ||
+        Object.values(rsa.results).some(Boolean) ||
+        Object.values(diffieHellman.draft).some(Boolean) ||
+        diffieHellman.result,
+      ),
   );
   const hillOpened = useRef(false);
   const [opened, setOpened] = useState<CipherAlgorithm[]>(["caesar"]);

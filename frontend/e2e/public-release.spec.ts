@@ -2,6 +2,90 @@ import { expect, test } from "@playwright/test";
 
 const historyKey = "cipher-workbench.history.v1";
 
+test("all algorithms protect drafts and release the warning after reset", async ({ page }) => {
+  const wouldWarn = () =>
+    page.evaluate(() => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+  await page.goto("/");
+  for (const algorithm of [
+    "caesar",
+    "vigenere",
+    "playfair",
+    "affine",
+    "columnar",
+    "hill",
+    "des",
+    "rsa",
+    "diffie-hellman",
+  ]) {
+    await page.locator(`#algorithm-tab-${algorithm}`).click();
+    await expect.poll(wouldWarn).toBe(false);
+    await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
+    await expect.poll(wouldWarn).toBe(true);
+    await page.getByRole("button", { name: "Lịch sử thao tác", exact: true }).click();
+    await expect.poll(wouldWarn).toBe(true);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Đặt lại tất cả", exact: true }).click();
+    await expect.poll(wouldWarn).toBe(false);
+  }
+  // These drafts live in RSA panels, independently of the shared key controller.
+  await page.locator("#algorithm-tab-rsa").click();
+  await page.getByRole("tab", { name: "Chữ ký PEM", exact: true }).click();
+  const pemText = page.getByLabel("Nội dung ký / kiểm tra", { exact: true });
+  await pemText.fill("Bản nháp PEM");
+  await expect.poll(wouldWarn).toBe(true);
+  await pemText.fill("");
+  await expect.poll(wouldWarn).toBe(false);
+});
+
+test("reload warns about drafts, cancellation preserves them, and reset removes the warning", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const input = page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true });
+  await input.fill("Bản nháp chưa xuất");
+  await page.getByRole("button", { name: "Lịch sử thao tác", exact: true }).click();
+  const warning = page.waitForEvent("dialog");
+  await page.evaluate(() => {
+    setTimeout(() => window.location.reload(), 0);
+  });
+  const dialog = await warning;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await page.getByRole("button", { name: "Công cụ", exact: true }).click();
+  await expect(input).toHaveValue("Bản nháp chưa xuất");
+
+  const leave = page.waitForEvent("dialog");
+  await page.evaluate(() => {
+    setTimeout(() => window.location.reload(), 0);
+  });
+  const leaving = await leave;
+  expect(leaving.type()).toBe("beforeunload");
+  await Promise.all([page.waitForEvent("load"), leaving.accept()]);
+  await expect(input).toHaveValue("");
+  await input.fill("Bản nháp khác");
+
+  await Promise.all([
+    page.waitForEvent("dialog").then(async (confirmation) => {
+      expect(confirmation.type()).toBe("confirm");
+      await confirmation.accept();
+    }),
+    page.getByRole("button", { name: "Đặt lại tất cả", exact: true }).click(),
+  ]);
+  await expect(input).toHaveValue("");
+  let prompted = false;
+  page.on("dialog", async (unexpected) => {
+    prompted = true;
+    await unexpected.dismiss();
+  });
+  await page.reload();
+  expect(prompted).toBe(false);
+  await expect(input).toHaveValue("");
+});
+
 test("first paint needs no external stylesheet or theme script and respects saved theme", async ({
   page,
 }) => {
