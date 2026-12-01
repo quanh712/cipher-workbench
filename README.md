@@ -51,6 +51,9 @@ leaving. Drafts and private keys are never saved automatically.
 - Python 3.12 and [uv](https://docs.astral.sh/uv/)
 - Docker only for testing the complete container locally
 
+TypeScript stays on 6.0.x while `typescript-eslint` requires TypeScript <6.1.
+Upgrade the compiler to 7.x only after the lint toolchain supports it.
+
 Frontend:
 
 ```sh
