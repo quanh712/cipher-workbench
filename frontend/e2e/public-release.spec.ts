@@ -464,7 +464,13 @@ test("workspace download failure preserves navigation and other drafts", async (
   await expect(page.locator("#algorithm-panel-caesar pre.output")).toHaveText("Khoor Zruog");
   await page.unroute("**/assets/RsaWorkspace-*.js");
   await page.locator("#algorithm-tab-rsa").click();
-  await page.getByRole("button", { name: "Tải lại trang", exact: true }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  // The prerendered heading is visible before the async entry attaches handlers.
+  // Wait for the actual reload, including async scripts, before selecting RSA.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("button", { name: "Tải lại trang", exact: true }).click(),
+  ]);
   await expect(page.getByRole("heading", { name: "Caesar", exact: true })).toBeVisible();
   await page.locator("#algorithm-tab-rsa").click();
   await expect(page.getByRole("heading", { name: "RSA từng bước", exact: true })).toBeVisible();
