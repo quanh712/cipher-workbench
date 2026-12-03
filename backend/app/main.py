@@ -73,7 +73,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await app.state.db.engine.dispose()
 
 
-app = FastAPI(lifespan=lifespan)
+# Public deployments expose only the workbench, without interactive API docs.
+app = FastAPI(
+    lifespan=lifespan,
+    docs_url=None if PUBLIC_MODE else "/docs",
+    redoc_url=None if PUBLIC_MODE else "/redoc",
+    openapi_url=None if PUBLIC_MODE else "/openapi.json",
+)
 app.state.public_mode = PUBLIC_MODE
 app.add_middleware(RequestSizeGuard, max_bytes=config.MAX_REQUEST_BYTES)
 app.add_middleware(MultipartCompletionGuard)

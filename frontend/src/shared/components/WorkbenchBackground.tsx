@@ -28,6 +28,20 @@ export function WorkbenchBackground({ variant = "dots" }: { variant?: "dots" | "
     function paint() {
       if (!context) return;
       context.clearRect(0, 0, width, height);
+      // Static dots share one path: avoid hundreds of canvas draw calls and
+      // distance calculations on startup and on devices without pointer motion.
+      if (variant === "dots" && strength === 0) {
+        context.fillStyle = dotColor;
+        context.beginPath();
+        for (let y = 16; y < height; y += spacing) {
+          for (let x = 16; x < width; x += spacing) {
+            context.moveTo(x + 1, y);
+            context.arc(x, y, 1, 0, Math.PI * 2);
+          }
+        }
+        context.fill();
+        return;
+      }
       context.font = '13px "SFMono-Regular", Consolas, monospace';
       let index = 0;
       for (let y = 16; y < height; y += spacing) {

@@ -2135,3 +2135,14 @@ textarea,
     font-size: 16px;
   }
 }
+
+.practice-notice {
+  background: var(--panel);
+  margin-block: 0 1.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}

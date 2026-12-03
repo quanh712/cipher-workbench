@@ -36,6 +36,11 @@ API body uploads have a
 10-second idle timeout and a 30-second total deadline; these limits apply only
 to receiving the body, not to algorithm execution or hosting cold starts.
 
+API responses, including downloads and errors, use `Cache-Control: no-store`.
+Public mode disables Swagger, ReDoc and OpenAPI routes; local non-public mode
+retains API documentation. DES analysis has a 120-second deadline and supports
+stopping and retrying without discarding the cipher result.
+
 History is stored only in the current browser, expires after one hour, and does not retain private keys or original uploaded file contents. Clearing site data removes it. Staging and production use different origins and therefore separate browser histories.
 
 Drafts, selected files, keys and results stay in memory. While any workspace has

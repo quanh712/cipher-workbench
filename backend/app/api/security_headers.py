@@ -48,6 +48,10 @@ class SecurityHeaders:
         async def secure_send(message: Message) -> None:
             if message["type"] == "http.response.start":
                 headers = list(message.get("headers", []))
+                # Results and downloads can contain plaintext or key material.
+                if scope["path"] == "/api" or scope["path"].startswith("/api/"):
+                    headers = [(k, v) for k, v in headers if k.lower() != b"cache-control"]
+                    headers.append((b"cache-control", b"no-store"))
                 existing = {name.lower() for name, _ in headers}
                 headers.extend(
                     (name.lower().encode(), value.encode())

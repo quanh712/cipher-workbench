@@ -266,6 +266,14 @@ export function App({
             </WorkspaceErrorBoundary>
           )}
           <div hidden={showHistory}>
+            <aside className="practice-notice" aria-label="Lưu ý trước khi nhập dữ liệu">
+              <strong>Chỉ dùng dữ liệu và khóa thử nghiệm.</strong> Đây là công cụ học tập. Văn bản,
+              nội dung file và khóa bạn dùng để thực hiện thao tác được gửi tới máy chủ.{" "}
+              <a href="#chinh-sach-bao-mat" aria-haspopup="dialog">
+                Đọc chính sách bảo mật
+              </a>
+              .
+            </aside>
             <CipherAlgorithmSelector
               value={algorithm}
               disabled={isLoading}

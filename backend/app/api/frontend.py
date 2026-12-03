@@ -19,7 +19,10 @@ def register_frontend(app: FastAPI, directory: str) -> None:
     @app.get("/{path:path}", include_in_schema=False)
     async def frontend(path: str) -> FileResponse:
         # Never turn a missing API endpoint or a missing build asset into HTML.
-        if path == "api" or path.startswith("api/"):
+        if path == "api" or path.startswith("api/") or (
+            getattr(app.state, "public_mode", False)
+            and path.rstrip("/") in {"docs", "redoc", "openapi.json", "docs/oauth2-redirect"}
+        ):
             raise HTTPException(status_code=404)
         target = (root / path).resolve()
         if not target.is_relative_to(root):

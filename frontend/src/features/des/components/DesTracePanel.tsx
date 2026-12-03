@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { DesRequest } from "../types/cipher";
 import { loadDesTrace } from "../services/desTrace";
 
@@ -13,10 +13,13 @@ export function DesTracePanel({
     data?: Awaited<ReturnType<typeof loadDesTrace>>;
     error?: string;
   }>({});
+  const pending = useRef<AbortController | null>(null);
   const [retry, setRetry] = useState(0);
   const [round, setRound] = useState(1);
-  useEffect(() => {
+  // Start and cancel with the committed panel so Dừng chờ always targets its request.
+  useLayoutEffect(() => {
     const controller = new AbortController();
+    pending.current = controller;
     void loadDesTrace(request, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return;
@@ -42,7 +45,23 @@ export function DesTracePanel({
     <section className="des-trace">
       <h3>Phân tích thuật toán DES · Khối đầu tiên</h3>
       <p>Giá trị trung gian được tính bởi backend. Các khối còn lại dùng cùng cấu trúc 16 vòng.</p>
-      {!data && !state.error && <p role="status">Đang tải 16 vòng DES…</p>}
+      {!data && !state.error && (
+        <div>
+          <p role="status">Đang tải 16 vòng DES…</p>
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => {
+              pending.current?.abort();
+              setState({
+                error: "Đã dừng chờ phân tích. Kết quả mã hóa hoặc giải mã vẫn được giữ.",
+              });
+            }}
+          >
+            Dừng chờ
+          </button>
+        </div>
+      )}
       {state.error && (
         <div role="alert">
           {state.error}{" "}

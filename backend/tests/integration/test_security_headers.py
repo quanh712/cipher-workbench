@@ -4,6 +4,7 @@ import base64
 import hashlib
 
 from fastapi import FastAPI
+from fastapi.responses import Response
 from fastapi.testclient import TestClient
 
 from app.api.frontend import register_frontend
@@ -56,5 +57,23 @@ def test_security_headers_on_guard_rejection_and_unexpected_error():
         assert crashed.status_code == 500
         assert "private input" not in crashed.text
         for response in (rejected, crashed):
+            assert response.headers["cache-control"] == "no-store"
             for name, value in SECURITY_HEADERS.items():
                 assert response.headers[name] == value
+
+
+def test_api_download_overrides_cache_policy():
+    app = FastAPI()
+    app.add_middleware(SecurityHeaders)
+
+    @app.get("/api/download")
+    async def download():
+        return Response(
+            b"test plaintext",
+            media_type="application/octet-stream",
+            headers={"Cache-Control": "public, max-age=3600", "Content-Disposition": "attachment"},
+        )
+
+    with TestClient(app) as client:
+        assert client.get("/api/download").headers["cache-control"] == "no-store"
+        assert client.get("/api/missing").headers["cache-control"] == "no-store"

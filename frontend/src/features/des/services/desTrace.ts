@@ -63,7 +63,35 @@ function obj(value: unknown): Record<string, unknown> {
 function hex(value: unknown, length: number) {
   return typeof value === "string" && new RegExp(`^[0-9A-F]{${length}}$`).test(value);
 }
+export const DES_TRACE_TIMEOUT_MS = 120_000;
+
+// Bound the entire read, including a stalled response body, and clean up on unmount.
 export async function loadDesTrace(request: DesRequest, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let onAbort: () => void = () => {};
+  const interrupted = new Promise<never>((_, reject) => {
+    onAbort = () => {
+      controller.abort();
+      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    if (signal.aborted) onAbort();
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Phân tích DES quá thời gian chờ (120 giây). Hãy thử lại."));
+    }, DES_TRACE_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([readDesTrace(request, controller.signal), interrupted]);
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
+async function readDesTrace(request: DesRequest, signal: AbortSignal) {
   const block = await firstTraceBlock(request);
   signal.throwIfAborted();
   const response = await fetch("/api/des/trace", {

@@ -72,6 +72,10 @@ with TestClient(app) as client:
     assert response.json() == {'success': True, 'result': 'Ij'}
     assert 'set-cookie' not in response.headers
     assert client.get('/api/history').status_code == 404
+    for path in ('/docs', '/redoc', '/openapi.json', '/docs/oauth2-redirect'):
+        assert client.get(path).status_code == 404
+    assert response.headers['cache-control'] == 'no-store'
+
 """
     result = subprocess.run(
         [sys.executable, "-c", script],
@@ -88,3 +92,14 @@ with TestClient(app) as client:
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_public_frontend_does_not_replace_disabled_docs_with_spa(tmp_path):
+    (tmp_path / "index.html").write_text("<html>cipher UI</html>")
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.public_mode = True
+    register_frontend(app, str(tmp_path))
+    with TestClient(app) as client:
+        for path in ("/docs", "/docs/", "/redoc", "/openapi.json", "/docs/oauth2-redirect"):
+            assert client.get(path).status_code == 404
+        assert client.get("/").status_code == 200
