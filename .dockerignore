@@ -17,3 +17,6 @@
 **/*.db
 **/*.sqlite*
 .vn-law-check
+output/
+.playwright-cli/
+artifacts/

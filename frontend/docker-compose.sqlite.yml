@@ -41,6 +41,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////data/cipher-history.sqlite3}
       HISTORY_API_ENABLED: ${HISTORY_API_ENABLED:-false}
+      # Compatibility with pinned legacy images; ignored by current monorepo backend.
       HISTORY_RETENTION_DAYS: ${HISTORY_RETENTION_DAYS:-30}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
     volumes:

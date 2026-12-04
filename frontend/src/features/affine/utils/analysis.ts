@@ -1,10 +1,6 @@
 import type { CipherMode } from "../../../shared/types/cipher";
 import type { AffineKeySnapshot } from "../types/cipher";
-import {
-  findModularInverse,
-  greatestCommonDivisor,
-  type AffineKeyPairValidation,
-} from "./validation";
+import { findModularInverse, greatestCommonDivisor } from "./validation";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const AFFINE_MODULUS = ALPHABET.length;
@@ -101,34 +97,6 @@ export function buildAffineMapping(mode: CipherMode, a: number, b: number): Affi
       ALPHABET.charAt(transformIndex(index, mode, normalizedA, normalizedB)),
     ),
   };
-}
-
-export function analyzeAffine(
-  source: string,
-  mode: CipherMode,
-  keys: AffineKeyPairValidation,
-): AffineAnalysis | null {
-  if (
-    !keys.isValid ||
-    keys.a.normalized === null ||
-    keys.a.gcd === null ||
-    keys.a.inverse === null ||
-    keys.b.normalized === null
-  ) {
-    return null;
-  }
-
-  const { normalized: normalizedA, inverse: inverseA } = keys.a;
-  const normalizedB = keys.b.normalized;
-
-  return analyzeAffineSnapshot(source, mode, {
-    rawA: keys.a.raw,
-    rawB: keys.b.raw,
-    normalizedA,
-    normalizedB,
-    inverseA,
-    isIdentity: keys.isIdentity,
-  });
 }
 
 export function analyzeAffineSnapshot(

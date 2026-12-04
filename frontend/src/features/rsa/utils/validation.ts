@@ -1,4 +1,4 @@
-import type { RsaDraft, RsaFieldErrors, RsaParameters } from "../types/cipher";
+import type { RsaFieldErrors, RsaParameters } from "../types/cipher";
 
 const MAX_PRIME = 1_000_000_000_000n;
 
@@ -29,12 +29,4 @@ export function validateParameters(parameters: RsaParameters): RsaFieldErrors {
     if (eValue <= 1n || eValue >= phi) errors.e = `e phải thỏa 1 < e < φ(n) = ${phi}.`;
   }
   return errors;
-}
-
-export function validateNumber(draft: RsaDraft): RsaFieldErrors {
-  return decimal(draft.plaintext) === null ? { plaintext: "P phải là số nguyên không âm." } : {};
-}
-
-export function validateText(draft: RsaDraft): RsaFieldErrors {
-  return draft.text.length === 0 ? { text: "Nhập thông điệp." } : {};
 }

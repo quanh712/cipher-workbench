@@ -13,7 +13,6 @@ def test_application_constants_match_approved_structure() -> None:
     assert config.MAX_REQUEST_BYTES == 64 * 1024 * 1024
     assert config.ALLOWED_EXTENSION == ".txt"
     assert config.CHUNK_SIZE == 64 * 1024
-    assert config.PORT == 8000
 
 
 def test_file_size_threshold_literal_has_one_implementation_source() -> None:

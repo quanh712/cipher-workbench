@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { analyzeAffine, buildAffineMapping, transformAffineForAnalysis } from "./analysis";
-import { validateAffineKeyPair } from "./validation";
+import { analyzeAffineSnapshot, buildAffineMapping, transformAffineForAnalysis } from "./analysis";
+const keys = { rawA: "5", rawB: "8", normalizedA: 5, normalizedB: 8, inverseA: 21 };
 
 describe("Affine analysis transformation", () => {
   it("matches the official example vector in both directions", () => {
@@ -44,7 +44,11 @@ describe("Affine alphabet mapping", () => {
 
 describe("Affine result analysis", () => {
   it("returns normalized key metadata, formula and Unicode code-point statistics", () => {
-    const analysis = analyzeAffine("Hi 😀!", "encrypt", validateAffineKeyPair("-21", "34"));
+    const analysis = analyzeAffineSnapshot("Hi 😀!", "encrypt", {
+      ...keys,
+      rawA: "-21",
+      rawB: "34",
+    });
 
     expect(analysis).toMatchObject({
       mode: "encrypt",
@@ -63,21 +67,27 @@ describe("Affine result analysis", () => {
   });
 
   it("uses the inverse in the decryption formula", () => {
-    const analysis = analyzeAffine("R", "decrypt", validateAffineKeyPair("5", "8"));
+    const analysis = analyzeAffineSnapshot("R", "decrypt", keys);
 
     expect(analysis?.formula).toBe("D(y) = 21 × (y - 8) mod 26");
     expect(analysis?.mapping.sourceLabel).toBe("Bản mã");
   });
 
   it("marks an identity key without rejecting it", () => {
-    const analysis = analyzeAffine("Identity", "encrypt", validateAffineKeyPair("27", "-26"));
+    const analysis = analyzeAffineSnapshot("Identity", "encrypt", {
+      rawA: "27",
+      rawB: "-26",
+      normalizedA: 1,
+      normalizedB: 0,
+      inverseA: 1,
+    });
 
     expect(analysis?.isIdentity).toBe(true);
     expect(transformAffineForAnalysis("Identity", "encrypt", 1, 0)).toBe("Identity");
   });
 
-  it("does not create analysis for invalid or incomplete keys", () => {
-    expect(analyzeAffine("HELLO", "encrypt", validateAffineKeyPair("2", "8"))).toBeNull();
-    expect(analyzeAffine("HELLO", "encrypt", validateAffineKeyPair("5", ""))).toBeNull();
+  it("rejects invalid multipliers and inconsistent inverse snapshots", () => {
+    expect(() => analyzeAffineSnapshot("HELLO", "encrypt", { ...keys, normalizedA: 2 })).toThrow();
+    expect(() => analyzeAffineSnapshot("HELLO", "encrypt", { ...keys, inverseA: 1 })).toThrow();
   });
 });

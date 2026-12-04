@@ -19,3 +19,5 @@ render.env
 **/playwright-report/
 *.log
 *.tsbuildinfo
+/output/
+/.playwright-cli/

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decimal, validateNumber, validateParameters, validateText } from "./validation";
-
-const draft = { p: "17", q: "11", e: "7", plaintext: "88", text: "Xin chao" };
+import { decimal, validateParameters } from "./validation";
 
 describe("RSA input validation", () => {
   it.each(["", " ", "-1", "+1", "1.0", "1e3", "0x11", "1 7", "１２"])(
@@ -11,8 +9,8 @@ describe("RSA input validation", () => {
 
   it("trims only the boundaries and keeps large integers exact", () => {
     expect(decimal("  009007199254740993\n")).toBe("009007199254740993");
-    expect(validateNumber({ ...draft, plaintext: "9007199254740993" })).toEqual({});
-    expect(validateNumber({ ...draft, plaintext: "0" })).toEqual({});
+    expect(decimal("9007199254740993")).toBe("9007199254740993");
+    expect(decimal("0")).toBe("0");
   });
 
   it("compares prime bounds and equality without rounding", () => {
@@ -24,10 +22,5 @@ describe("RSA input validation", () => {
   it("leaves primality and modular inverse checks to the gateway", () => {
     expect(validateParameters({ p: "15", q: "11", e: "7" })).toEqual({});
     expect(validateParameters({ p: "17", q: "11", e: "8" })).toEqual({});
-  });
-
-  it("accepts whitespace and Unicode text while rejecting an empty message", () => {
-    expect(validateText({ ...draft, text: "" })).toHaveProperty("text");
-    expect(validateText({ ...draft, text: " \n😀<&" })).toEqual({});
   });
 });

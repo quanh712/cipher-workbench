@@ -1,7 +1,7 @@
 [project]
-name = "caesar-cipher-be"
+name = "cipher-workbench-backend"
 version = "0.1.0"
-description = "Caesar Cipher Week 1 MVP"
+description = "Educational cryptography API for nine cipher and key-exchange algorithms"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.0",
