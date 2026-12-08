@@ -218,20 +218,20 @@ def fields(payload: dict[str, Any], *, allowed: tuple[str, ...], required: tuple
 def decimal(raw: Any, field: str, *, manual_q: bool = False) -> int:
     if type(raw) is not str or DECIMAL.fullmatch(raw) is None:
         raise error(422, "NOT_INTEGER", messages.DH_NOT_INTEGER, field)
-    value = int(raw)
-    if field == "q" and value.bit_length() > 128:
+    # Bound decimal conversion before int(): Python rejects huge strings with ValueError.
+    maximum = str(2**128 - 1)
+    if len(raw) > len(maximum) or (field == "q" and len(raw) == len(maximum) and raw > maximum):
+        if field != "q":
+            raise error(422, "NUMBER_TOO_LARGE", messages.DH_Q_OUT_OF_RANGE_128, field)
         message = messages.DH_Q_OUT_OF_RANGE_MANUAL if manual_q else messages.DH_Q_OUT_OF_RANGE_128
         raise error(422, "Q_OUT_OF_RANGE", message, field)
-    return value
+    return int(raw)
 
 
 def bits(raw: Any) -> int:
-    if type(raw) is not JsonIntegerToken:
+    if type(raw) is not JsonIntegerToken or raw not in ("16", "32", "64", "128"):
         raise error(422, "BITS_INVALID", messages.DH_BITS_INVALID, "bits")
-    value = int(raw)
-    if value not in (16, 32, 64, 128):
-        raise error(422, "BITS_INVALID", messages.DH_BITS_INVALID, "bits")
-    return value
+    return int(raw)
 
 
 def action(raw: Any) -> Literal["encrypt", "decrypt"]:

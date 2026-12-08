@@ -463,3 +463,53 @@ def test_internal_and_file_read_failures_are_redacted(
         "message": "Không thể đọc file.",
         "field": "file",
     }
+
+
+@pytest.mark.parametrize(
+    "path,payload,field",
+    [
+        ("params", {"q": "23"}, "q"),
+        ("params", {"q": "23", "alpha": "5"}, "alpha"),
+        ("keypair", {"q": "23", "alpha": "5", "privateKey": "6"}, "privateKey"),
+        ("shared-secret", {"q": "23", "privateKey": "6", "otherPublicKey": "19"}, "otherPublicKey"),
+        ("exchange", {"q": "23", "alpha": "5", "privateKeyA": "6"}, "privateKeyA"),
+        ("exchange", {"q": "23", "alpha": "5", "privateKeyB": "15"}, "privateKeyB"),
+        (
+            "caesar",
+            {
+                "q": "23",
+                "privateKey": "6",
+                "otherPublicKey": "19",
+                "action": "encrypt",
+                "data": "ABC",
+            },
+            "privateKey",
+        ),
+    ],
+)
+def test_huge_dh_operand_is_a_field_error(
+    client: TestClient, path: str, payload: dict, field: str
+) -> None:
+    response = client.post(f"/api/dh/{path}", json={**payload, field: "9" * 4301})
+    assert response.status_code == 422
+    assert response.json()["field"] == field
+
+
+def test_huge_bits_token_is_validation_error(client: TestClient) -> None:
+    response = client.post(
+        "/api/dh/params/random",
+        content='{"bits":' + "9" * 4301 + "}",
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == "BITS_INVALID"
+
+
+def test_huge_dh_multipart_operand_is_field_error(client: TestClient) -> None:
+    response = client.post(
+        "/api/dh/caesar",
+        data={"q": "23", "privateKey": "9" * 4301, "otherPublicKey": "19", "action": "encrypt"},
+        files={"file": ("input.txt", b"ABC", "text/plain")},
+    )
+    assert response.status_code == 422
+    assert response.json()["field"] == "privateKey"

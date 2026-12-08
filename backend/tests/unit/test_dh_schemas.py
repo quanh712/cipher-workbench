@@ -68,3 +68,22 @@ def test_trace_check_and_openapi_serializers() -> None:
         "application/json",
         "multipart/form-data",
     }
+
+
+@pytest.mark.parametrize(
+    "field", ["q", "alpha", "privateKey", "otherPublicKey", "privateKeyA", "privateKeyB"]
+)
+@pytest.mark.parametrize("raw", [str(2**128), "9" * 40, "9" * 4301, "9" * 10000])
+def test_decimal_rejects_oversized_operands_before_conversion(field: str, raw: str) -> None:
+    if field != "q" and len(raw) == 39:
+        # Core validation retains the existing key-specific domain errors.
+        assert dh_schemas.decimal(raw, field) == int(raw)
+        return
+    exc = _error(dh_schemas.decimal, raw, field)
+    assert (exc.status_code, exc.field) == (422, field)
+    assert exc.code == ("Q_OUT_OF_RANGE" if field == "q" else "NUMBER_TOO_LARGE")
+    assert dh_schemas.decimal(str(2**128 - 1), field) == 2**128 - 1
+
+
+def test_bits_rejects_huge_json_integer_without_conversion() -> None:
+    assert _error(dh_schemas.bits, dh_schemas.JsonIntegerToken("9" * 4301)).code == "BITS_INVALID"
