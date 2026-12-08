@@ -8,6 +8,22 @@ const object = (value: unknown): Record<string, unknown> =>
     : {};
 const decimal = (value: unknown) =>
   typeof value === "string" && /^\d{1,128}$/.test(value) ? value : undefined;
+// Weak keys keep parsed payloads request-scoped and out of persistent history.
+const parsedResponses = new WeakMap<
+  Response,
+  { bytes: number; value: unknown; invalid: boolean }
+>();
+export async function readApiJson(response: Response, maxBytes = Infinity): Promise<unknown> {
+  const cached = parsedResponses.get(response);
+  if (!cached) {
+    if (maxBytes === Infinity) return response.json();
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("Response too large");
+    return JSON.parse(text);
+  }
+  if (cached.bytes > maxBytes || cached.invalid) throw new Error("Invalid JSON response");
+  return cached.value;
+}
 let sequence = 0;
 export interface HistoryContext {
   source: "file";
@@ -23,6 +39,7 @@ async function recordedFetch(
   let failure: unknown;
   let response: Response;
   let responseBytes: number | null = null;
+  let body: Record<string, unknown> = {};
   try {
     response = await abortable(fetch(url, init), init.signal);
     const bytes = await abortable(response.arrayBuffer(), init.signal);
@@ -32,6 +49,18 @@ async function recordedFetch(
       statusText: response.statusText,
       headers: response.headers,
     });
+    if (response.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+      let value: unknown;
+      let invalid = false;
+      try {
+        value = JSON.parse(new TextDecoder().decode(bytes));
+        body = object(value);
+      } catch {
+        invalid = true;
+        body = { success: false };
+      }
+      parsedResponses.set(response, { bytes: bytes.byteLength, value, invalid });
+    }
     init.signal?.throwIfAborted();
   } catch (error) {
     failure = error;
@@ -94,25 +123,6 @@ async function recordedFetch(
     if (failure) throw failure;
     return response;
   }
-  let body: Record<string, unknown> = {};
-  if (response.headers.get("content-type")?.includes("application/json")) {
-    try {
-      const text = await abortable(response.text(), init.signal);
-      response = new Response(text, {
-        status: response.status,
-        statusText: response.statusText,
-        headers: response.headers,
-      });
-      try {
-        body = object(JSON.parse(text));
-      } catch {
-        body = { success: false };
-      }
-    } catch (error) {
-      failure = error;
-      /* malformed or interrupted response is recorded as failed */
-    }
-  }
   const result = object(body.result);
   const file = form?.get("file");
   const row = {
@@ -128,7 +138,11 @@ async function recordedFetch(
         ? file.size
         : typeof request.text === "string"
           ? request.text.length
-          : null),
+          : ((algorithm === "dh" && dhPath === "caesar") ||
+                (algorithm === "rsa" && request.inputType === "text")) &&
+              typeof request.data === "string"
+            ? request.data.length
+            : null),
     outputLength:
       typeof body.result === "string"
         ? context?.source === "file" || form

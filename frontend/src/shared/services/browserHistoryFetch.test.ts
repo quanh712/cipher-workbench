@@ -102,3 +102,86 @@ it("records PEM UTF-8 bytes without retaining message, signature or keys", async
     /Tiếng Việt|private-result|public-pem|private-pem|secret-password/,
   );
 });
+
+it.each([
+  ["/api/dh/caesar", { action: "encrypt", data: "ABC", privateKey: "secret" }, 3],
+  ["/api/rsa/encrypt", { inputType: "text", data: "😀à", d: "secret" }, 3],
+  ["/api/rsa/encrypt", { inputType: "number", data: "123" }, null],
+  ["/api/dh/exchange", { data: "123" }, null],
+])("records only text metadata for %s", async (url, payload, inputLength) => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({ success: true, result: "DEF" }), {
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+  await browserHistoryFetch(url, { method: "POST", body: JSON.stringify(payload) });
+  const row = readBrowserHistory()[0];
+  expect(row.inputLength).toBe(inputLength);
+  expect(JSON.stringify(row)).not.toMatch(/ABC|DEF|secret|😀/);
+});
+
+it("reuses parsed large JSON and enforces the adapter byte limit", async () => {
+  const { readApiJson } = await import("./browserHistoryFetch");
+  const payload = { success: true, result: "A".repeat(1024 * 1024) };
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify(payload), { headers: { "Content-Type": "application/json" } }),
+  );
+  const response = await browserHistoryFetch("/api/dh/caesar", {
+    method: "POST",
+    body: JSON.stringify({ action: "encrypt", data: "ABC" }),
+  });
+  const text = vi.spyOn(response, "text");
+  const first = await readApiJson(response);
+  expect(await readApiJson(response)).toBe(first);
+  expect(first).toEqual(payload);
+  expect(text).not.toHaveBeenCalled();
+  await expect(readApiJson(response, 262144)).rejects.toThrow();
+});
+
+it("preserves malformed JSON failure for callers", async () => {
+  const { readApiJson } = await import("./browserHistoryFetch");
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response("{", { headers: { "Content-Type": "application/json" } }),
+  );
+  const response = await browserHistoryFetch("/api/caesar/encrypt", init);
+  await expect(readApiJson(response)).rejects.toThrow();
+  expect(readBrowserHistory()[0].succeeded).toBe(false);
+});
+
+it("preserves download bytes, headers and file metadata", async () => {
+  const bytes = new TextEncoder().encode("Tiếng Việt\n");
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(bytes, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="result.txt"',
+      },
+    }),
+  );
+  const form = new FormData();
+  form.set("file", new File([bytes], "input.txt"));
+  form.set("action", "encrypt");
+  form.set("response_mode", "file");
+  const response = await browserHistoryFetch("/api/caesar/file", { method: "POST", body: form });
+  expect(Array.from(new Uint8Array(await response.arrayBuffer()))).toEqual(Array.from(bytes));
+  expect(response.headers.get("content-disposition")).toContain("result.txt");
+  expect(readBrowserHistory()[0]).toMatchObject({
+    source: "file",
+    inputLength: bytes.byteLength,
+    outputLength: bytes.byteLength,
+    succeeded: true,
+  });
+});
+
+it("measures cached JSON size in UTF-8 bytes", async () => {
+  const { readApiJson } = await import("./browserHistoryFetch");
+  const json = JSON.stringify({ success: true, result: "😀" });
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(json, { headers: { "Content-Type": "application/json" } }),
+  );
+  const response = await browserHistoryFetch("/api/caesar/encrypt", init);
+  await expect(readApiJson(response, json.length)).rejects.toThrow();
+  await expect(
+    readApiJson(response, new TextEncoder().encode(json).byteLength),
+  ).resolves.toMatchObject({ result: "😀" });
+});

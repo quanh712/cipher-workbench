@@ -1,4 +1,4 @@
-import { browserHistoryFetch } from "./browserHistoryFetch";
+import { browserHistoryFetch, readApiJson } from "./browserHistoryFetch";
 import { readPadding, type PaddingInfo } from "../utils/padding";
 import type { CipherAlgorithm } from "../types/cipher";
 
@@ -55,7 +55,7 @@ export async function readJsonSuccess(response: Response): Promise<SuccessRespon
 
   let body: unknown;
   try {
-    body = await response.json();
+    body = await readApiJson(response);
   } catch {
     apiError(SYSTEM_ERROR, response.status);
   }

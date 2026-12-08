@@ -1,5 +1,5 @@
 import { getDhTimeoutMs } from "../config";
-import { browserHistoryFetch } from "../../../shared/services/browserHistoryFetch";
+import { browserHistoryFetch, readApiJson } from "../../../shared/services/browserHistoryFetch";
 import { DiffieHellmanGatewayError, type DiffieHellmanGateway } from "./diffieHellmanGateway";
 import { isDhExchangeResult } from "./validateDhResult";
 import type {
@@ -241,12 +241,7 @@ export async function postDh<T>(
             )
           )
             throw invalid();
-          const text = await response.text();
-          if (
-            new TextEncoder().encode(text).length > (path === "caesar" ? 32 * 1024 * 1024 : 262144)
-          )
-            throw invalid();
-          dto = object(JSON.parse(text));
+          dto = object(await readApiJson(response, path === "caesar" ? 32 * 1024 * 1024 : 262144));
         } catch {
           if (controller.signal.aborted) throw controller.signal.reason;
           throw invalid();

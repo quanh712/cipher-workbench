@@ -1,5 +1,5 @@
 import type { HistoryContext } from "../../../shared/services/browserHistoryFetch";
-import { browserHistoryFetch } from "../../../shared/services/browserHistoryFetch";
+import { browserHistoryFetch, readApiJson } from "../../../shared/services/browserHistoryFetch";
 import type {
   HillAnalyzeResponse,
   HillBlock,
@@ -142,7 +142,7 @@ async function request(
     throw genericError(response.status);
   let body: unknown;
   try {
-    body = await response.json();
+    body = await readApiJson(response);
   } catch {
     throw genericError(response.status);
   }

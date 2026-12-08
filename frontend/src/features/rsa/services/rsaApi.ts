@@ -2,7 +2,7 @@ import {
   readBrowserHistory,
   getHistoryStorageWarning,
 } from "../../history/services/browserHistory";
-import { browserHistoryFetch } from "../../../shared/services/browserHistoryFetch";
+import { browserHistoryFetch, readApiJson } from "../../../shared/services/browserHistoryFetch";
 import { RsaGatewayError, type RsaGateway } from "./rsaGateway";
 import type { ModPowRow } from "../types/cipher";
 
@@ -50,7 +50,7 @@ async function post(
   });
   let body: JsonObject;
   try {
-    body = object(await response.json());
+    body = object(await readApiJson(response));
   } catch (error) {
     if (signal.aborted) throw error;
     throw new RsaGatewayError(INVALID_RESPONSE);

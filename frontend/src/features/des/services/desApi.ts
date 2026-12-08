@@ -1,4 +1,4 @@
-import { browserHistoryFetch } from "../../../shared/services/browserHistoryFetch";
+import { browserHistoryFetch, readApiJson } from "../../../shared/services/browserHistoryFetch";
 import { CipherApiError, readFileDownload } from "../../../shared/services/cipherApi";
 import type { DesRequest, DesWarning } from "../types/cipher";
 import { DesGatewayError, type DesGateway } from "./desGateway";
@@ -32,7 +32,7 @@ async function readDes(response: Response) {
     throw new DesGatewayError(SYSTEM_ERROR);
   let body: unknown;
   try {
-    body = await response.json();
+    body = await readApiJson(response);
   } catch {
     throw new DesGatewayError(SYSTEM_ERROR);
   }
