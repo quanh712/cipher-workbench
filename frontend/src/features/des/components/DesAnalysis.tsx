@@ -93,7 +93,9 @@ export function DesAnalysis({ cipher }: { cipher: DesCipherController }) {
             <section className="analysis-section">
               <h3>Các khối bản mã</h3>
               <p>
-                {encrypt ? "Lấy từ kết quả backend." : "Lấy từ bản mã đã gửi để giải mã."}{" "}
+                {encrypt
+                  ? "Lấy từ kết quả mã hóa do máy chủ trả về."
+                  : "Lấy từ bản mã đã gửi để giải mã."}{" "}
                 {analysis.blockCount! > 16 && "Hiển thị 16 khối đầu."}
               </p>
               <ol className="des-cipher-blocks">
@@ -117,7 +119,7 @@ export function DesAnalysis({ cipher }: { cipher: DesCipherController }) {
           <p className="analysis-empty">
             {cipher.isDemo
               ? "Kết quả mô phỏng không dùng để phân tích khối thực tế."
-              : "Chạy mã hóa hoặc giải mã để xem thông tin và các khối của kết quả thực tế."}
+              : "Mã hóa hoặc giải mã trước để xem phân tích và các khối trong kết quả."}
           </p>
         </>
       )}

@@ -86,7 +86,7 @@ export function VigenereOutputPanel(props: VigenereOutputPanelProps) {
               disabled={!props.result || props.disabled}
               onClick={props.onClear}
             >
-              Xóa
+              {props.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>
@@ -144,8 +144,9 @@ export function VigenereOutputPanel(props: VigenereOutputPanelProps) {
                   <pre>{analysis.keyStream || "-"}</pre>
                 </div>
                 <small>
-                  Dấu · là ký tự không tiêu thụ khóa. Đang hiển thị {analysis.shownCharacters}/
-                  {analysis.totalCharacters} ký tự{analysis.truncated ? " đầu tiên" : ""}.
+                  Dấu · đánh dấu ký tự được giữ nguyên, không dùng đến chữ tiếp theo trong khóa.
+                  Đang hiển thị {analysis.shownCharacters}/{analysis.totalCharacters} ký tự
+                  {analysis.truncated ? " đầu tiên" : ""}.
                 </small>
               </div>
             </>
@@ -164,7 +165,7 @@ export function VigenereOutputPanel(props: VigenereOutputPanelProps) {
             : props.processingStatus === "error"
               ? "! Xử lý thất bại"
               : props.result
-                ? `✓ Xử lý thành công · ${props.result.text.length} ký tự`
+                ? `✓ Xử lý thành công · ${Array.from(props.result.text).length} ký tự`
                 : "Chưa xử lý"}
         </div>
       </div>

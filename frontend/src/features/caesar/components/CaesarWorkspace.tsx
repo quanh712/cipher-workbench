@@ -1,3 +1,4 @@
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
 import { KeyAlignedColumns } from "../../../shared/components/KeyAlignedColumns";
@@ -44,7 +45,7 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
   }
 
   return (
-    <div className="cipher-workspace">
+    <ConfirmWorkspace className="cipher-workspace">
       <CipherIntro
         title="Caesar"
         description="Mã hóa và giải mã bằng cách dịch vòng bảng chữ cái."
@@ -57,8 +58,8 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
       <div className="helper-row">
         <span>
           {cipher.mode === "encrypt"
-            ? "Dán bản rõ bên dưới để mã hóa bằng hệ mật Caesar."
-            : "Dán bản mã bên dưới để giải mã bằng hệ mật Caesar."}
+            ? "Nhập hoặc dán bản rõ bên dưới để mã hóa bằng Caesar."
+            : "Nhập hoặc dán bản mã bên dưới để giải mã bằng Caesar."}
         </span>
         <button
           className="button button--secondary"
@@ -112,7 +113,14 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
           processingStatus={cipher.processingStatus}
           disabled={cipher.isLoading}
           onCopy={copyResult}
-          onClear={cipher.clearResult}
+          onClear={() => {
+            const output = cipher.result?.text ?? "";
+            const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+            cipher.setInputType("text");
+            cipher.setText(output);
+            cipher.setMode(mode);
+            cipher.clearResult();
+          }}
           onDownload={cipher.downloadResult}
         />
       </KeyAlignedColumns>
@@ -126,6 +134,6 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
       {cipher.notice && (
         <Notification notice={cipher.notice} onClose={() => cipher.setNotice(null)} />
       )}
-    </div>
+    </ConfirmWorkspace>
   );
 }

@@ -18,7 +18,7 @@ export function ColumnarKeyConfig(props: ColumnarKeyConfigProps) {
   return (
     <section className="config-section config-section--compact-key" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Khóa Hệ mã hàng</h2>
-      <p>Nhập hoán vị số hoặc từ khóa ASCII. Hệ thống tự nhận dạng khóa từ 2 đến 256 cột.</p>
+      <p>Nhập hoán vị số hoặc từ khóa ASCII cho 2 đến 256 cột. Công cụ tự nhận dạng loại khóa.</p>
       <div className="panel">
         <div className="panel__header">
           <h2>Khóa cột</h2>
@@ -40,9 +40,10 @@ export function ColumnarKeyConfig(props: ColumnarKeyConfigProps) {
           />
         </div>
         <div className="key-note" id={`${id}-hint`}>
-          Khóa gồm 2 đến 256 cột. Hoán vị: 1 đến m, cách bằng dấu phẩy hoặc khoảng trắng, có thể bọc
-          trong ngoặc nhọn. Từ khóa: chỉ A–Z, không tự bỏ dấu; chữ lặp xếp từ trái sang phải. Chỉ bỏ
-          khoảng trắng ASCII ở hai đầu khóa (SP, tab, CR, LF, FF, VT).
+          Khóa gồm 2 đến 256 cột. Với hoán vị số, nhập các số từ 1 đến m, cách nhau bằng dấu phẩy
+          hoặc khoảng trắng; có thể bọc trong ngoặc nhọn. Với từ khóa, chỉ dùng A–Z; chữ lặp được
+          xếp từ trái sang phải và không tự bỏ dấu. Công cụ chỉ bỏ khoảng trắng ASCII ở hai đầu khóa
+          (SP, tab, CR, LF, FF, VT).
         </div>
         {error && (
           <div className="key-note columnar-key-error" id={`${id}-error`}>

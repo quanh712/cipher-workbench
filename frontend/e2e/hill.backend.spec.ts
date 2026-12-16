@@ -179,7 +179,11 @@ test("file picker uses JSON, strips one BOM, rejects invalid files and preserves
     mimeType: "text/plain",
     buffer: Buffer.alloc(5_242_881, 65),
   });
-  await expect(page.getByText("Văn bản vượt quá giới hạn 5 MiB.")).toBeVisible();
+  await expect(
+    page.getByText(
+      /Văn bản vượt quá giới hạn 5 MiB\.|Bản public chỉ xử lý tối đa 16 KiB văn bản Hill\./,
+    ),
+  ).toBeVisible();
   await expect(page.getByLabel("Xem trước nội dung file")).toHaveText("HELP");
   await fileInput.setInputFiles({
     name: "changed.txt",

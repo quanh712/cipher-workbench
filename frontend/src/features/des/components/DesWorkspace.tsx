@@ -1,3 +1,4 @@
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { DES_FILE_HINT } from "../utils/validation";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
@@ -80,21 +81,21 @@ export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
   }
 
   return (
-    <div className="cipher-workspace" ref={workspace} aria-busy={cipher.isBusy}>
+    <ConfirmWorkspace className="cipher-workspace" ref={workspace} aria-busy={cipher.isBusy}>
       <CipherIntro
         title="DES"
         description="Mã hóa và giải mã theo khối 64 bit với cấu trúc Feistel 16 vòng."
       />
       {cipher.isDemo && (
         <p className="des-demo-banner" role="note">
-          Dữ liệu mô phỏng — kết quả không được tính từ nội dung hoặc khóa bạn nhập.
+          Đây là dữ liệu mô phỏng. Kết quả không được tính từ nội dung hoặc khóa bạn nhập.
         </p>
       )}
       <CipherModeSelector value={cipher.mode} disabled={cipher.isBusy} onChange={cipher.setMode} />
       <div className="helper-row">
         <span>
-          DES xử lý block 64 bit, dùng khóa 64 bit với 56 bit hiệu dụng và cấu trúc Feistel 16 vòng.
-          Giải mã dùng khóa con theo thứ tự ngược.
+          DES dùng khóa 64 bit, trong đó 56 bit có hiệu lực. Mỗi khối 64 bit đi qua 16 vòng Feistel;
+          khi giải mã, các khóa con được dùng theo thứ tự ngược.
         </span>
         <button
           className="button button--secondary"
@@ -236,6 +237,6 @@ export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
       {cipher.notice && (
         <Notification notice={cipher.notice} onClose={() => cipher.setNotice(null)} />
       )}
-    </div>
+    </ConfirmWorkspace>
   );
 }

@@ -1,3 +1,4 @@
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
 import { KeyAlignedColumns } from "../../../shared/components/KeyAlignedColumns";
@@ -48,7 +49,7 @@ export function AffineWorkspace({ cipher }: AffineWorkspaceProps) {
   const currentInput = cipher.inputType === "text" ? cipher.text : cipher.fileText;
 
   return (
-    <div className="cipher-workspace">
+    <ConfirmWorkspace className="cipher-workspace">
       <CipherIntro
         title="Affine"
         description="Mã hóa và giải mã bằng phép biến đổi với hai khóa a và b."
@@ -57,7 +58,8 @@ export function AffineWorkspace({ cipher }: AffineWorkspaceProps) {
 
       <div className="helper-row">
         <span>
-          Chỉ chữ cái ASCII được biến đổi; Unicode, số, dấu câu và khoảng trắng được giữ nguyên.
+          Chỉ A–Z và a–z được biến đổi. Các ký tự Unicode khác, số, dấu câu và khoảng trắng được giữ
+          nguyên.
         </span>
         <button
           className="button button--secondary"
@@ -120,7 +122,14 @@ export function AffineWorkspace({ cipher }: AffineWorkspaceProps) {
           processingStatus={cipher.processingStatus}
           disabled={cipher.isBusy}
           onCopy={copyResult}
-          onClear={cipher.clearResult}
+          onClear={() => {
+            const output = cipher.result?.text ?? "";
+            const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+            cipher.setInputType("text");
+            cipher.setText(output);
+            cipher.setMode(mode);
+            cipher.clearResult();
+          }}
           onDownload={cipher.downloadResult}
         />
       </KeyAlignedColumns>
@@ -130,6 +139,6 @@ export function AffineWorkspace({ cipher }: AffineWorkspaceProps) {
       {cipher.notice && (
         <Notification notice={cipher.notice} onClose={() => cipher.setNotice(null)} />
       )}
-    </div>
+    </ConfirmWorkspace>
   );
 }

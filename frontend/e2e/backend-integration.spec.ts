@@ -143,7 +143,7 @@ test("uses the real Playfair text contract", async ({ page }) => {
   });
   await expect(page.getByText("BMODZBXDNABEKUDMUIXMMOUVIF", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Phân tích" }).click();
-  await expect(page.getByText("Key Matrix 5×5", { exact: true })).toBeVisible();
+  await expect(page.getByText("Bảng khóa 5×5", { exact: true })).toBeVisible();
   await expect(page.getByText(/HI → BM/)).toBeVisible();
 });
 

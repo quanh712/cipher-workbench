@@ -168,7 +168,7 @@ describe("RSA independent operations", () => {
     expect(gateway.transform).toHaveBeenCalledTimes(1);
   });
 
-  it("copies, pastes and clears input/output independently", async () => {
+  it("copies, pastes and reuses output in the opposite direction", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const readText = vi.fn().mockResolvedValue("88");
     Object.defineProperty(navigator, "clipboard", {
@@ -189,9 +189,9 @@ describe("RSA independent operations", () => {
     const output = within(number.getByRole("group", { name: "Thao tác kết quả" }));
     fireEvent.click(output.getByRole("button", { name: "Sao chép" }));
     expect(writeText).toHaveBeenCalledWith('["11"]');
-    fireEvent.click(output.getByRole("button", { name: "Xóa" }));
-    expect(number.getByRole("textbox", { name: "Bản rõ P (số)" })).toHaveValue("88");
-    expect(number.getByRole("textbox", { name: "Kết quả bản mã (JSON)" })).toHaveValue("");
+    fireEvent.click(output.getByRole("button", { name: "Dùng để giải mã" }));
+    expect(number.getByRole("textbox", { name: "Bản mã (JSON)" })).toHaveValue('["11"]');
+    expect(number.getByRole("textbox", { name: "Kết quả bản rõ" })).toHaveValue("");
   });
 
   it("shows errors as text and retries the same explicit operation", async () => {

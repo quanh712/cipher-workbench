@@ -87,18 +87,20 @@ test("keeps Caesar-style panels and result actions visible at 320px for every ci
   await page.goto("/");
 
   for (const algorithm of ["caesar", "vigenere", "playfair", "affine", "columnar"]) {
-    await page.locator(`#algorithm-tab-${algorithm}`).click();
+    if (await page.getByRole("combobox", { name: "Thuật toán", exact: true }).isVisible())
+      await page.getByRole("combobox", { name: "Thuật toán", exact: true }).selectOption(algorithm);
+    else await page.locator(`#algorithm-tab-${algorithm}`).click();
     const columns = page.locator(".workspace__columns");
     const resultPanel = columns.locator(":scope > section:nth-child(2) .panel");
 
     await expect(columns.locator(".highlighted-input textarea")).toBeVisible();
     await expect(resultPanel.getByRole("tab", { name: "Văn bản" })).toBeVisible();
     await expect(resultPanel.getByRole("tab", { name: "Phân tích" })).toBeVisible();
-    await expect(resultPanel.getByRole("button", { name: "Xóa" })).toBeVisible();
+    await expect(resultPanel.getByRole("button", { name: "Dùng để giải mã" })).toBeVisible();
     expect(
       await resultPanel.evaluate((panel) => {
         const clear = [...panel.querySelectorAll("button")].find(
-          (button) => button.textContent?.trim() === "Xóa",
+          (button) => button.textContent?.trim() === "Dùng để giải mã",
         );
         if (!clear) return false;
         const panelBounds = panel.getBoundingClientRect();

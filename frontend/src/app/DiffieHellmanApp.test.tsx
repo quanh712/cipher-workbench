@@ -97,11 +97,13 @@ describe("Diffie–Hellman app registration", () => {
     await openDh();
     submit();
     await screen.findByRole("region", { name: "Phân tích Diffie–Hellman" });
-    await userEvent.click(screen.getByText("Trace Y_A · 3 bước"));
+    await userEvent.click(screen.getByText("Các bước tính Y_A · 3 bước"));
     fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
     await openDh();
     expect(screen.getByRole("region", { name: "Phân tích Diffie–Hellman" })).toBeVisible();
-    expect(screen.getByText("Trace Y_A · 3 bước").closest("details")).toHaveAttribute("open");
+    expect(screen.getByText("Các bước tính Y_A · 3 bước").closest("details")).toHaveAttribute(
+      "open",
+    );
     expect(gateway.exchange).toHaveBeenCalledTimes(1);
   });
 

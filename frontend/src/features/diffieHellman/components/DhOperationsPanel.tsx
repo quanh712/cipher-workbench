@@ -1,3 +1,4 @@
+import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { useState } from "react";
 import { CipherInputPanel } from "../../../shared/components/CipherInputPanel";
 import { CipherModeSelector } from "../../../shared/components/CipherModeSelector";
@@ -260,6 +261,7 @@ export function DhOperationsPanel({ cipher }: { cipher: DiffieHellmanController 
           </p>
         )}
         <div aria-live="polite">
+          <ServerWaitStatus active={busy} />
           {practice.task && cipher.supplementalBusy && (
             <p className="dh__message" role="status">
               Đang {practice.task.toLowerCase()}…
@@ -273,7 +275,11 @@ export function DhOperationsPanel({ cipher }: { cipher: DiffieHellmanController 
         </div>
         <KeyResults practice={practice} />
       </section>
-      <section className="dh__caesar cipher-workspace" aria-label="Caesar bằng khóa chung">
+      <section
+        data-confirm-scope
+        className="dh__caesar cipher-workspace"
+        aria-label="Caesar bằng khóa chung"
+      >
         <header className="dh__section-heading">
           <h2>Caesar bằng khóa chung</h2>
           <p className="dh__help">
@@ -333,6 +339,7 @@ export function DhOperationsPanel({ cipher }: { cipher: DiffieHellmanController 
                 )}
               </div>
             </section>
+            <ServerWaitStatus active={caesar.isRunning} />
             <div className="workspace__actions">
               <button
                 className="button button--primary"

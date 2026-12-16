@@ -493,6 +493,7 @@ test("PEM keeps public drafts across views, rejects old keys and explains histor
   await page.getByRole("tab", { name: "Chữ ký số nguyên", exact: true }).click();
   await page.getByRole("tab", { name: "Chữ ký PEM", exact: true }).click();
   await expect(message).toHaveValue("Tiếng Việt");
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await expect(page.getByLabel("Private key PEM", { exact: true })).not.toHaveValue("");
   await page.getByLabel("Chọn file private key PEM", { exact: true }).setInputFiles({
@@ -503,6 +504,7 @@ test("PEM keeps public drafts across views, rejects old keys and explains histor
   await expect(page.getByLabel("Private key PEM", { exact: true })).toHaveValue("");
   await page.getByRole("button", { name: "Ký PEM", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Chọn hoặc dán lại khóa PEM");
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await expect(page.getByLabel("Private key PEM", { exact: true })).not.toHaveValue("");
   await message.fill("Tiếng Việt");

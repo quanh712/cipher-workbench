@@ -1,3 +1,5 @@
+import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { useEffect, useId, useRef } from "react";
 import type { DiffieHellmanController } from "../hooks/useDiffieHellman";
 import type { DhField } from "../types/cipher";
@@ -11,11 +13,11 @@ const fields: Record<DhField, { label: string; hint: string }> = {
   alpha: { label: "Căn nguyên thủy α", hint: "Từ 2 đến q−2; là căn nguyên thủy modulo q." },
   privateA: {
     label: "Số mũ riêng X_A",
-    hint: "Từ 2 đến q−2; để trống để Backend sinh. Chỉ bên A giữ trong giao thức thực tế.",
+    hint: "Từ 2 đến q−2. Để trống nếu muốn máy chủ sinh số. Trong giao thức thực tế, chỉ bên A giữ số này.",
   },
   privateB: {
     label: "Số mũ riêng X_B",
-    hint: "Từ 2 đến q−2; để trống để Backend sinh. Chỉ bên B giữ trong giao thức thực tế.",
+    hint: "Từ 2 đến q−2. Để trống nếu muốn máy chủ sinh số. Trong giao thức thực tế, chỉ bên B giữ số này.",
   },
 };
 
@@ -71,10 +73,10 @@ export function DiffieHellmanWorkspace({ cipher }: { cipher: DiffieHellmanContro
   }, [cipher.status, cipher.fieldErrors]);
 
   return (
-    <div className="cipher-workspace dh">
+    <ConfirmWorkspace className="cipher-workspace dh">
       <header className="dh__intro">
         <h2>Diffie–Hellman</h2>
-        <p>Nhập tham số để hai bên A và B thiết lập cùng một bí mật chung.</p>
+        <p>Nhập tham số để hai bên A và B thiết lập bí mật chung.</p>
       </header>
       <form
         ref={form}
@@ -121,6 +123,7 @@ export function DiffieHellmanWorkspace({ cipher }: { cipher: DiffieHellmanContro
           </fieldset>
         </div>
         <div className="button-group dh__actions" role="group" aria-label="Thao tác Diffie–Hellman">
+          <ServerWaitStatus active={cipher.isBusy} />
           <button className="button button--primary" type="submit" disabled={!ready}>
             {cipher.isBusy && cipher.task === "exchange"
               ? "Đang thiết lập…"
@@ -176,6 +179,6 @@ export function DiffieHellmanWorkspace({ cipher }: { cipher: DiffieHellmanContro
         </>
       )}
       {cipher.hasGateway && <DhOperationsPanel key={cipher.resetVersion} cipher={cipher} />}
-    </div>
+    </ConfirmWorkspace>
   );
 }

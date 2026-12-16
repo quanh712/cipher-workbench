@@ -71,9 +71,16 @@ export function DesResultPanel({ cipher }: { cipher: DesCipherController }) {
               className="button button--secondary"
               type="button"
               disabled={cipher.isBusy || !cipher.result}
-              onClick={cipher.clearResult}
+              onClick={() => {
+                const output = cipher.result?.text ?? "";
+                const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+                cipher.setInputType("text");
+                cipher.setText(output);
+                cipher.setMode(mode);
+                cipher.clearResult();
+              }}
             >
-              Xóa
+              {cipher.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>

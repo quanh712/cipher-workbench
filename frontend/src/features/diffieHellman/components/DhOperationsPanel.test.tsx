@@ -240,7 +240,7 @@ describe("linked DH practice and Caesar", () => {
     expect(screen.queryByText("Khóa công khai Y_A")).not.toBeInTheDocument();
     expect(within(main()).getByRole("textbox", { name: "Số mũ riêng X_A" })).toHaveValue("");
   });
-  it("aborts Caesar on input edits, preserves input when clearing output, and ignores late response", async () => {
+  it("aborts Caesar on input edits, reuses output for reverse processing, and ignores late response", async () => {
     setup();
     await exchange();
     change("Văn bản Caesar", "Hello World");
@@ -260,8 +260,9 @@ describe("linked DH practice and Caesar", () => {
     );
     click("Mã hóa bằng khóa chung");
     await within(output()).findByText("✓ Xử lý thành công · 11 ký tự");
-    fireEvent.click(within(output()).getByRole("button", { name: "Xóa" }));
-    expect(screen.getByRole("textbox", { name: "Văn bản Caesar" })).toHaveValue("new input");
+    fireEvent.click(within(output()).getByRole("button", { name: "Dùng để giải mã" }));
+    expect(screen.getByRole("textbox", { name: "Văn bản Caesar" })).toHaveValue(caesarReply.result);
+    expect(screen.getByRole("button", { name: "Giải mã bằng khóa chung" })).toBeEnabled();
   });
   it("uses file input and downloads returned JSON locally without calling API again", async () => {
     setup();
@@ -285,6 +286,7 @@ describe("linked DH practice and Caesar", () => {
     expect(screen.getByRole("button", { name: "Mã hóa bằng khóa chung" })).toBeDisabled();
   });
   it("scopes Caesar reset and resets every practice/input with main reset", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
     setup();
     await keys();
     await exchange();

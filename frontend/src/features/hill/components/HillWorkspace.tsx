@@ -1,3 +1,4 @@
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { HILL_FILE_HINT } from "../utils/limits";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherAnalysisEmpty } from "../../../shared/components/CipherAnalysisEmpty";
@@ -464,9 +465,16 @@ function ResultPanel({ cipher }: { cipher: Controller }) {
               type="button"
               className="button button--secondary"
               disabled={cipher.isBusy || !result}
-              onClick={cipher.clearResult}
+              onClick={() => {
+                const output = cipher.displayResult;
+                const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+                cipher.setInputType("text");
+                cipher.setText(output);
+                cipher.setMode(mode);
+                cipher.clearResult();
+              }}
             >
-              Xóa
+              {cipher.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>
@@ -512,7 +520,7 @@ function ResultPanel({ cipher }: { cipher: Controller }) {
             : cipher.resultError
               ? "! Xử lý thất bại"
               : result
-                ? `✓ Xử lý thành công · ${cipher.displayResult.length} ký tự`
+                ? `✓ Xử lý thành công · ${Array.from(cipher.displayResult).length} ký tự`
                 : "Chưa xử lý"}
         </div>
       </div>
@@ -606,7 +614,7 @@ function AnalysisPanel({ cipher }: { cipher: Controller }) {
 
 export function HillWorkspace({ cipher }: { cipher: Controller }) {
   return (
-    <div className="cipher-workspace hill-workspace">
+    <ConfirmWorkspace className="cipher-workspace hill-workspace">
       <CipherIntro
         title="Hill"
         description="Mã hóa và giải mã các khối chữ cái bằng ma trận khóa."
@@ -668,6 +676,6 @@ export function HillWorkspace({ cipher }: { cipher: Controller }) {
       {cipher.notice && (
         <Notification notice={cipher.notice} onClose={() => cipher.setNotice(null)} />
       )}
-    </div>
+    </ConfirmWorkspace>
   );
 }

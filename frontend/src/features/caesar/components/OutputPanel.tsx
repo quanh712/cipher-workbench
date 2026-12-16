@@ -94,7 +94,7 @@ export function OutputPanel(props: OutputPanelProps) {
               disabled={!props.result || props.disabled}
               type="button"
             >
-              Xóa
+              {props.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>
@@ -148,7 +148,7 @@ export function OutputPanel(props: OutputPanelProps) {
               </div>
               <div>
                 <dt>Tổng ký tự</dt>
-                <dd>{props.result?.source.length ?? 0}</dd>
+                <dd>{Array.from(props.result?.source ?? "").length}</dd>
               </div>
               <div>
                 <dt>Chữ hoa dịch chuyển</dt>
@@ -177,7 +177,7 @@ export function OutputPanel(props: OutputPanelProps) {
             : props.processingStatus === "error"
               ? "! Xử lý thất bại"
               : props.result
-                ? `✓ Xử lý thành công · ${props.result.text.length} ký tự`
+                ? `✓ Xử lý thành công · ${Array.from(props.result.text).length} ký tự`
                 : "Chưa xử lý"}
         </div>
       </div>

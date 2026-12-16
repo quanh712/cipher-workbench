@@ -30,8 +30,8 @@ export function PaddingResult({
       </label>
       <p>
         {padding
-          ? `Backend nhận diện ${padding.count} ký tự đệm.`
-          : "Backend chưa trả thông tin ký tự đệm; đang giữ bản thô."}
+          ? `Máy chủ nhận diện ${padding.count} ký tự đệm.`
+          : "Chưa có thông tin ký tự đệm từ máy chủ. Kết quả vẫn giữ nguyên bản thô."}
         {padding && " Chữ thật trùng mẫu đệm có thể bị lọc nhầm. Tắt lọc để giữ chúng."}
       </p>
       {showDetails && <PaddingDetails raw={raw} padding={padding} size={size} />}

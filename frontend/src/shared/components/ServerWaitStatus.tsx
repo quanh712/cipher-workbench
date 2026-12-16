@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { pendingApiRequests, cancelPendingApiRequests } from "../services/browserHistoryFetch";
 
-export function ServerWaitStatus() {
+export function ServerWaitStatus({ active = true }: { active?: boolean }) {
   const [waiting, setWaiting] = useState(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const update = () => {
-      if (!pendingApiRequests()) {
+      if (!active || !pendingApiRequests()) {
         clearTimeout(timer);
         timer = undefined;
         setWaiting(false);
@@ -18,11 +18,12 @@ export function ServerWaitStatus() {
       clearTimeout(timer);
       window.removeEventListener("api-pending-change", update);
     };
-  }, []);
+  }, [active]);
   return waiting ? (
-    <p role="status">
-      Máy chủ đang xử lý hoặc khởi động lại. Lần đầu có thể mất khoảng một phút.
-      <button type="button" onClick={cancelPendingApiRequests}>
+    <p className="server-wait" role="status">
+      Yêu cầu đang mất nhiều thời gian. Dừng chờ sẽ giữ bài đang làm; máy chủ có thể vẫn tiếp tục xử
+      lý.
+      <button className="button button--secondary" type="button" onClick={cancelPendingApiRequests}>
         Dừng chờ
       </button>
     </p>

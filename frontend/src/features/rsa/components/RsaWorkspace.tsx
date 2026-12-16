@@ -1,3 +1,5 @@
+import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import type { VerificationDraft } from "../../history/services/signatureHistoryApi";
 import { useRef, useState } from "react";
 import { Notification } from "../../../shared/components/Notification";
@@ -23,9 +25,12 @@ function TaskMessage({ cipher, task }: { cipher: RsaCipherController; task: RsaT
     );
   if (cipher.statuses[task] === "loading")
     return (
-      <p className="rsa__message" role="status">
-        Đang xử lý…
-      </p>
+      <>
+        <p className="rsa__message" role="status">
+          Đang xử lý…
+        </p>
+        <ServerWaitStatus />
+      </>
     );
   return null;
 }
@@ -197,7 +202,7 @@ function TransformPanel({ cipher, task }: { cipher: RsaCipherController; task: R
             </label>
             <p className="rsa__help">
               {cipher.textMode === "block"
-                ? "Gộp byte UTF-8 thành khối nhỏ hơn n (n ≥ 256). JSON kết quả kèm độ dài gốc để giải mã chính xác."
+                ? "Gộp các byte UTF-8 thành khối có giá trị nhỏ hơn n (n ≥ 256). Kết quả JSON kèm độ dài gốc để giải mã chính xác."
                 : "Mỗi ký tự Unicode là một khối."}
             </p>
             {encrypt && (
@@ -331,12 +336,18 @@ function TransformPanel({ cipher, task }: { cipher: RsaCipherController; task: R
             <button
               className="button button--secondary"
               type="button"
+              disabled={busy || !result}
               onClick={() => {
+                if (!result) return;
+                const output = result.output;
+                const next = encrypt ? "decrypt" : "encrypt";
+                if (task === "text") cipher.setTextSource("text");
+                cipher.setMode(task, next);
+                cipher.setInputForMode(task, next, output);
                 setNotice(null);
-                cipher.clearTask(task);
               }}
             >
-              Xóa
+              {encrypt ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
           <div
@@ -358,19 +369,6 @@ function TransformPanel({ cipher, task }: { cipher: RsaCipherController; task: R
             Kích thước khối: {result.blockSize ?? 1} {result.mode === "block" ? "byte" : "ký tự"} ·
             Độ dài UTF-8 gốc: {result.originalUtf8ByteLength ?? "—"} byte
           </p>
-        )}
-        {result && encrypt && (
-          <button
-            className="button button--secondary"
-            type="button"
-            onClick={() => {
-              const output = result.output;
-              cipher.setMode(task, "decrypt");
-              cipher.setInputForMode(task, "decrypt", output);
-            }}
-          >
-            Dùng bản mã để giải mã
-          </button>
         )}
         {notice && <Notification notice={notice} onClose={() => setNotice(null)} />}
         {result && (
@@ -446,7 +444,10 @@ export function RsaWorkspace({
   const signatureTab = tab === "signature";
   const tabs = ["encrypt", "signature", "pem"] as const;
   return (
-    <div className="cipher-workspace rsa" aria-busy={cipher.isBusy || signature.loading}>
+    <ConfirmWorkspace
+      className="cipher-workspace rsa"
+      aria-busy={cipher.isBusy || signature.loading}
+    >
       <header className="rsa__intro">
         <div>
           <h2>RSA từng bước</h2>
@@ -455,7 +456,7 @@ export function RsaWorkspace({
               ? "Dùng khóa riêng để ký một số và khóa công khai để kiểm tra chữ ký."
               : tab === "pem"
                 ? "Ký hoặc kiểm tra văn bản và file bằng khóa PEM."
-                : "Sinh khóa hoặc nhập khóa có sẵn, rồi chọn mã hóa hay giải mã cho số và văn bản."}
+                : "Sinh khóa hoặc nhập khóa có sẵn để mã hóa và giải mã số, văn bản."}
           </p>
         </div>
       </header>
@@ -773,6 +774,6 @@ export function RsaWorkspace({
           </div>
         </details>
       </div>
-    </div>
+    </ConfirmWorkspace>
   );
 }

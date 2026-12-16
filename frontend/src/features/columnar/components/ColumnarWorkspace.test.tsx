@@ -44,7 +44,7 @@ describe("ColumnarWorkspace", () => {
   it("explains lossless input and supports keyboard tabs", async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    expect(screen.getByText(/hoán vị nguyên vẹn mọi ký tự Unicode/i)).toBeInTheDocument();
+    expect(screen.getByText(/chỉ đổi vị trí các ký tự Unicode/i)).toBeInTheDocument();
     const tab = screen.getByRole("tab", { name: "Văn bản" });
     tab.focus();
     await user.keyboard("{ArrowRight}");

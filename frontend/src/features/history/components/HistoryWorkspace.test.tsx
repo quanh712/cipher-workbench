@@ -28,7 +28,7 @@ it("shows local metadata and filters without any server request", async () => {
   appendBrowserHistory({ ...row, createdAt: new Date().toISOString() });
   render(<HistoryWorkspace />);
   expect(await screen.findByText("Thành công")).toBeVisible();
-  expect(screen.getByText(/lưu tối đa 1 giờ/)).toBeVisible();
+  expect(screen.getByText(/tối đa 1 giờ/)).toBeVisible();
   await userEvent.selectOptions(screen.getByLabelText("Thuật toán"), "affine");
   expect(await screen.findByText("Chưa có thao tác nào khớp bộ lọc.")).toBeVisible();
   expect(screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" })).toBeEnabled();

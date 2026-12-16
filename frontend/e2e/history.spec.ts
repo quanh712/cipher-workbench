@@ -16,7 +16,7 @@ test("persists cipher metadata in this browser without a server history API", as
   await expect(page.getByRole("heading", { name: "Lịch sử thao tác", exact: true })).toBeVisible();
   const rows = page.getByRole("list", { name: "Các thao tác gần đây" });
   await expect(rows.getByText("Caesar", { exact: true })).toBeVisible();
-  await expect(page.getByText(/lưu tối đa 1 giờ/)).toBeVisible();
+  await expect(page.getByText(/tối đa 1 giờ/)).toBeVisible();
   const saved = await page.evaluate(
     (key) => JSON.parse(localStorage.getItem(key) ?? "[]"),
     historyKey,

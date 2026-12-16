@@ -76,13 +76,13 @@ describe("App → Diffie–Hellman HTTP adapter", () => {
       "Hai bên đã thiết lập cùng bí mật chung.",
     );
     for (const name of [
-      "Trace Y_A · 3 bước",
-      "Trace Y_B · 4 bước",
-      "Trace K_A · 3 bước",
-      "Trace K_B · 4 bước",
+      "Các bước tính Y_A · 3 bước",
+      "Các bước tính Y_B · 4 bước",
+      "Các bước tính K_A · 3 bước",
+      "Các bước tính K_B · 4 bước",
     ])
       expect(screen.getByText(name).closest("details")).not.toHaveAttribute("open");
-    fireEvent.click(screen.getByText("Trace Y_A · 3 bước"));
+    fireEvent.click(screen.getByText("Các bước tính Y_A · 3 bước"));
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0][0]).toBe("/api/dh/exchange");
     expect(JSON.parse(fetch.mock.calls[0][1]!.body as string)).toEqual({

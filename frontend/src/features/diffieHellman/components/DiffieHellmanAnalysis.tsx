@@ -41,7 +41,7 @@ export function TraceTable({
   return (
     <details className={`dh__trace${compact ? " dh__trace--compact" : ""}`}>
       <summary>
-        Trace {symbol} · {trace.steps.length} bước
+        Các bước tính {symbol} · {trace.steps.length} bước
       </summary>
       <div className="dh__trace-body">
         <p id={`${id}-hint`} className="dh__help">
@@ -54,7 +54,7 @@ export function TraceTable({
         <div
           className="dh__trace-scroll"
           role="region"
-          aria-label={`Bảng trace ${symbol}`}
+          aria-label={`Bảng các bước tính ${symbol}`}
           aria-describedby={`${id}-hint`}
           tabIndex={0}
         >
@@ -179,15 +179,15 @@ function AnalysisContent({
         <h3>Các bước bình phương và nhân</h3>
         <p className="dh__help">
           Khởi tạo r=1 và đọc bit số mũ từ trái sang phải. Mỗi bước tính r ← r² mod q; nếu bit=1,
-          tiếp tục tính r ← (r·base) mod q. Tiền tố số mũ ghi phần đã xử lý; r cuối là kết quả. Bảng
-          hiển thị nguyên dữ liệu trace từ Backend.
+          tiếp tục tính r ← (r·base) mod q. Tiền tố số mũ ghi phần đã xử lý; giá trị r cuối cùng là
+          kết quả. Bảng giữ nguyên các bước tính do máy chủ trả về.
         </p>
         {result.traces ? (
           calculations.map(({ key, symbol }) => (
             <TraceTable compact key={key} symbol={symbol} trace={result.traces![key]} />
           ))
         ) : (
-          <p className="dh__help">Kết quả này không có dữ liệu trace.</p>
+          <p className="dh__help">Kết quả này không kèm các bước tính.</p>
         )}
       </div>
     </section>

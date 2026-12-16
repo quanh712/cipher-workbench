@@ -110,7 +110,7 @@ export function PlayfairOutputPanel(props: PlayfairOutputPanelProps) {
               disabled={!props.result || props.disabled}
               onClick={props.onClear}
             >
-              Xóa
+              {props.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>
@@ -158,11 +158,11 @@ export function PlayfairOutputPanel(props: PlayfairOutputPanelProps) {
                   </dd>
                 </div>
                 <div>
-                  <dt>Số digraph</dt>
+                  <dt>Số cặp chữ (digraph)</dt>
                   <dd>{inputDigraphs.length}</dd>
                 </div>
                 <div>
-                  <dt>{fillerCount === null ? "Filler khi giải mã" : "Filler được chèn"}</dt>
+                  <dt>{fillerCount === null ? "Ký tự đệm khi giải mã" : "Ký tự đệm được chèn"}</dt>
                   <dd>
                     {fillerCount === null
                       ? (props.result?.padding?.count ?? "Chưa có thông tin")
@@ -173,20 +173,20 @@ export function PlayfairOutputPanel(props: PlayfairOutputPanelProps) {
 
               <div className="playfair-analysis__details">
                 <div className="key-stream analysis-section">
-                  <strong>Key Matrix 5×5</strong>
+                  <strong>Bảng khóa 5×5</strong>
                   <pre className="playfair-matrix">
                     {matrix.map((row) => row.join("  ")).join("\n")}
                   </pre>
                 </div>
                 <div className="key-stream analysis-section">
-                  <strong>Ánh xạ digraph đầu vào → đầu ra</strong>
+                  <strong>Ánh xạ cặp chữ đầu vào → đầu ra</strong>
                   <pre>
                     {inputDigraphs
                       .map((pair, index) => `${pair} → ${outputDigraphs[index] ?? "–"}`)
                       .join("   ")}
                   </pre>
                   <small>
-                    Ánh xạ dùng bản thô đủ cặp chữ do backend trả về, trước khi lọc ký tự đệm.
+                    Các cặp chữ được lấy từ bản thô do máy chủ trả về, trước khi lọc ký tự đệm.
                   </small>
                 </div>
               </div>
@@ -220,7 +220,7 @@ export function PlayfairOutputPanel(props: PlayfairOutputPanelProps) {
             : props.processingStatus === "error"
               ? "! Xử lý thất bại"
               : props.result
-                ? `✓ Xử lý thành công · ${(props.displayResult ?? props.result.text).length} ký tự`
+                ? `✓ Xử lý thành công · ${Array.from(props.displayResult ?? props.result.text).length} ký tự`
                 : "Chưa xử lý"}
         </div>
       </div>

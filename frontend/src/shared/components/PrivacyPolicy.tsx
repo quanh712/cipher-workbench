@@ -41,9 +41,6 @@ export function PrivacyPolicy() {
     <>
       <footer className="site-footer">
         <span>Cipher Workbench</span>
-        <span>
-          Máy chủ miễn phí có thể cần khoảng một phút để khởi động sau thời gian không sử dụng.
-        </span>
         <a
           ref={trigger}
           href={policyHash}

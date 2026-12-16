@@ -1,3 +1,4 @@
+import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { Notification } from "../../../shared/components/Notification";
 import { useRef } from "react";
 import type { useRsaSignature } from "../hooks/useRsaSignature";
@@ -127,8 +128,8 @@ export function RsaSignaturePanel({ signature }: { signature: SignatureControlle
           Mỗi số phải thỏa 0 ≤ m, s &lt; n.
         </p>
         <p className="rsa__help">
-          Bấm Tạo ví dụ để điền khóa và dữ liệu mẫu cho chế độ đang chọn. Kết quả và các bước tính
-          được trả về từ backend.
+          Bấm Tạo ví dụ để điền khóa và dữ liệu mẫu cho chế độ đang chọn. Máy chủ sẽ tính kết quả và
+          trả về từng bước khi bạn chạy thao tác.
         </p>
         <section className="rsa__demo-note" aria-label="Thử chữ ký sai">
           <p className="rsa__help">
@@ -224,6 +225,7 @@ export function RsaSignaturePanel({ signature }: { signature: SignatureControlle
             {keyError}
           </p>
         )}
+        <ServerWaitStatus active={signature.loading} />
         <button className="button button--primary" type="submit" disabled={!signature.canRun}>
           {signature.loading ? "Đang xử lý…" : signing ? "Ký" : "Kiểm tra"}
         </button>

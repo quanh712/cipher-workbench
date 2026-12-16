@@ -42,7 +42,7 @@ describe("AffineOutputPanel", () => {
     expect(screen.getByText("Kết quả sẽ hiển thị ở đây sau khi xử lý.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tải kết quả" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Sao chép" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Xóa" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Dùng để giải mã" })).toBeDisabled();
   });
 
   it("renders colorized result text and dispatches actions", async () => {
@@ -52,7 +52,7 @@ describe("AffineOutputPanel", () => {
     expect(screen.getByRole("tabpanel", { name: "Văn bản" })).toHaveTextContent("Rclla 😀");
     await user.click(screen.getByRole("button", { name: "Tải kết quả" }));
     await user.click(screen.getByRole("button", { name: "Sao chép" }));
-    await user.click(screen.getByRole("button", { name: "Xóa" }));
+    await user.click(screen.getByRole("button", { name: "Dùng để giải mã" }));
 
     expect(actions.onDownload).toHaveBeenCalledOnce();
     expect(actions.onCopy).toHaveBeenCalledOnce();

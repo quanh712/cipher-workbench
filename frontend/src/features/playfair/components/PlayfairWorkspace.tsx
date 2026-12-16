@@ -1,3 +1,4 @@
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { PUBLIC_MODE } from "../../../shared/utils/textFileValidation";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
@@ -44,7 +45,7 @@ export function PlayfairWorkspace({ cipher }: PlayfairWorkspaceProps) {
   }
 
   return (
-    <div className="cipher-workspace">
+    <ConfirmWorkspace className="cipher-workspace">
       <CipherIntro
         title="Playfair"
         description="Mã hóa và giải mã từng cặp chữ cái với bảng khóa 5×5."
@@ -57,9 +58,9 @@ export function PlayfairWorkspace({ cipher }: PlayfairWorkspaceProps) {
 
       <div className="helper-row">
         <span>
-          Playfair chuẩn hóa thành chữ hoa ASCII, gộp J/I, loại định dạng; khi giải mã, bản thô giữ
-          mọi filler X/Q, bộ lọc ký tự đệm có thể bỏ nhầm X/Q thật; kết quả không khôi phục nguyên
-          văn đầu vào.
+          Playfair chuyển văn bản về chữ hoa ASCII, gộp J/I và bỏ định dạng gốc. Bản giải mã thô giữ
+          cả ký tự đệm X/Q; bộ lọc có thể xóa nhầm chữ X/Q thật. Kết quả không khôi phục nguyên văn
+          đầu vào.
         </span>
         <button
           className="button button--secondary playfair-example"
@@ -126,7 +127,14 @@ export function PlayfairWorkspace({ cipher }: PlayfairWorkspaceProps) {
           processingStatus={cipher.processingStatus}
           disabled={cipher.isLoading}
           onCopy={copyResult}
-          onClear={cipher.clearResult}
+          onClear={() => {
+            const output = cipher.displayResult;
+            const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+            cipher.setInputType("text");
+            cipher.setText(output);
+            cipher.setMode(mode);
+            cipher.clearResult();
+          }}
           onDownload={cipher.downloadResult}
         />
       </KeyAlignedColumns>
@@ -134,6 +142,6 @@ export function PlayfairWorkspace({ cipher }: PlayfairWorkspaceProps) {
       {cipher.notice && (
         <Notification notice={cipher.notice} onClose={() => cipher.setNotice(null)} />
       )}
-    </div>
+    </ConfirmWorkspace>
   );
 }

@@ -87,7 +87,7 @@ export function AffineOutputPanel(props: AffineOutputPanelProps) {
               disabled={!props.result || props.disabled}
               onClick={props.onClear}
             >
-              Xóa
+              {props.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>

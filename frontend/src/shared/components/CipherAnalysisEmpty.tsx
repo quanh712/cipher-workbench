@@ -1,7 +1,7 @@
 export function CipherAnalysisEmpty() {
   return (
     <div className="analysis-empty cipher-analysis-empty">
-      Chạy mã hóa hoặc giải mã để xem thông tin và các khối của kết quả thực tế.
+      Mã hóa hoặc giải mã trước để xem phân tích và các khối trong kết quả.
     </div>
   );
 }

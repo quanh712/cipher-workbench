@@ -46,10 +46,9 @@ describe("Diffie–Hellman analysis", () => {
           step.result,
         ]);
       }
-      expect(within(disclosures[i]).getByRole("region", { name: /^Bảng trace/ })).toHaveAttribute(
-        "tabindex",
-        "0",
-      );
+      expect(
+        within(disclosures[i]).getByRole("region", { name: /^Bảng các bước tính/ }),
+      ).toHaveAttribute("tabindex", "0");
     }
   });
 
@@ -57,7 +56,7 @@ describe("Diffie–Hellman analysis", () => {
     const { container, rerender } = render(
       <DiffieHellmanAnalysis snapshot={snapshot} result={createDhPresetResult()} />,
     );
-    await userEvent.click(screen.getByText("Trace Y_A · 3 bước"));
+    await userEvent.click(screen.getByText("Các bước tính Y_A · 3 bước"));
     expect(container.querySelector("details")!.open).toBe(true);
     rerender(
       <DiffieHellmanAnalysis
@@ -73,7 +72,7 @@ describe("Diffie–Hellman analysis", () => {
     const { container } = render(
       <DiffieHellmanAnalysis snapshot={snapshot} result={createDhPresetResult(false)} />,
     );
-    expect(screen.getByText("Kết quả này không có dữ liệu trace.")).toBeVisible();
+    expect(screen.getByText("Kết quả này không kèm các bước tính.")).toBeVisible();
     expect(container.querySelector("table")).toBeNull();
   });
 });

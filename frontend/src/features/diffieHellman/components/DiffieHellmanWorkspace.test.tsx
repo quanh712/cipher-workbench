@@ -183,7 +183,7 @@ describe("Diffie–Hellman form", () => {
     const submit = screen.getByRole("button", { name: "Thiết lập bí mật chung" });
     await user.click(submit);
     expect(await screen.findByRole("region", { name: "Phân tích Diffie–Hellman" })).toBeVisible();
-    await user.click(screen.getByText("Trace Y_A · 3 bước"));
+    await user.click(screen.getByText("Các bước tính Y_A · 3 bước"));
     expect(gateway.exchange).toHaveBeenCalledTimes(1);
     expect(gateway.generatePrivateValues).not.toHaveBeenCalled();
     fireEvent.input(screen.getByRole("textbox", { name: "Số mũ riêng X_A" }), {
@@ -195,8 +195,10 @@ describe("Diffie–Hellman form", () => {
     await user.click(screen.getByRole("button", { name: "Đặt lại" }));
     await user.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
     await user.click(submit);
-    expect(await screen.findByText("Trace Y_A · 3 bước")).toBeVisible();
-    expect(screen.getByText("Trace Y_A · 3 bước").closest("details")).not.toHaveAttribute("open");
+    expect(await screen.findByText("Các bước tính Y_A · 3 bước")).toBeVisible();
+    expect(screen.getByText("Các bước tính Y_A · 3 bước").closest("details")).not.toHaveAttribute(
+      "open",
+    );
     await user.click(screen.getByRole("button", { name: "Sinh số mũ ngẫu nhiên" }));
     expect(
       screen.queryByRole("region", { name: "Phân tích Diffie–Hellman" }),

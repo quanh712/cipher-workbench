@@ -115,7 +115,7 @@ export function ColumnarOutputPanel(props: ColumnarOutputPanelProps) {
               disabled={!props.result || props.disabled}
               onClick={props.onClear}
             >
-              Xóa
+              {props.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>
@@ -236,14 +236,15 @@ export function ColumnarOutputPanel(props: ColumnarOutputPanelProps) {
                       ? `Chỉ hiện ${analysis.rows.length} hàng đầu và đoạn đầu của từng cột. `
                       : `Hiện đủ ${analysis.totalRows} hàng; chỉ rút gọn phần Đầu vào. `)}
                   Ký hiệu: ␠ khoảng trắng, ↵ xuống dòng, ↩ CR, ⇥ tab. "BOM" là U+FEFF; tab Văn bản
-                  giữ nguyên dữ liệu. Ma trận chỉ giải thích phép hoán vị; kết quả chính thức lấy từ
-                  Backend.
+                  giữ nguyên dữ liệu. Ma trận minh họa cách hoán vị; kết quả ở tab Văn bản do máy
+                  chủ trả về.
                 </small>
               </div>
             </>
           ) : props.result ? (
             <div className="analysis-empty">
-              Không thể dựng Phân tích từ kết quả này. Kết quả chính thức vẫn ở tab Văn bản.
+              Không thể hiển thị phân tích cho kết quả này. Bạn vẫn có thể xem kết quả ở tab Văn
+              bản.
             </div>
           ) : (
             <CipherAnalysisEmpty />

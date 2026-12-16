@@ -2,7 +2,6 @@ import { WorkspaceErrorBoundary } from "../shared/components/WorkspaceErrorBound
 import { useBeforeUnload } from "../shared/hooks/useBeforeUnload";
 import { PrivacyPolicy } from "../shared/components/PrivacyPolicy";
 import { getHistoryStorageWarning } from "../features/history/services/browserHistory";
-import { ServerWaitStatus } from "../shared/components/ServerWaitStatus";
 import { useDiffieHellman } from "../features/diffieHellman/hooks/useDiffieHellman";
 import type { DiffieHellmanGateway } from "../features/diffieHellman/services/diffieHellmanGateway";
 import { deferredDesApi, deferredRsaApi } from "./deferredGateways";
@@ -210,14 +209,13 @@ export function App({
           </div>
           <p>
             {algorithm === "diffie-hellman"
-              ? "Khám phá cách hai bên thiết lập cùng một bí mật chung với Diffie–Hellman."
+              ? "Thử thiết lập bí mật chung giữa hai bên bằng Diffie–Hellman."
               : algorithm === "rsa"
-                ? "Khám phá cách RSA sinh khóa và biến đổi từng khối số."
+                ? "Thử sinh khóa RSA và xem cách mã hóa từng khối số."
                 : "Chọn thuật toán, nhập văn bản hoặc tải file để bắt đầu."}
           </p>
         </header>
         <div className="workspace">
-          <ServerWaitStatus />
           {storageWarning && (
             <p role="alert">{storageWarning} Hãy sao chép hoặc tải kết quả để giữ lại.</p>
           )}

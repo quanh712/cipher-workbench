@@ -28,7 +28,7 @@ export function DesTracePanel({
           ciphertext &&
           data.result !== ciphertext.slice(0, 16)
         )
-          throw new Error("Trace không khớp với khối bản mã đã xử lý.");
+          throw new Error("Các bước tính không khớp với khối bản mã đã xử lý.");
         setState({ data });
       })
       .catch((error) => {
@@ -44,7 +44,10 @@ export function DesTracePanel({
   return (
     <section className="des-trace">
       <h3>Phân tích thuật toán DES · Khối đầu tiên</h3>
-      <p>Giá trị trung gian được tính bởi backend. Các khối còn lại dùng cùng cấu trúc 16 vòng.</p>
+      <p>
+        Máy chủ tính các giá trị trung gian cho khối đầu tiên. Các khối còn lại dùng cùng cấu trúc
+        16 vòng.
+      </p>
       {!data && !state.error && (
         <div>
           <p role="status">Đang tải 16 vòng DES…</p>

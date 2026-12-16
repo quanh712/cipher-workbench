@@ -1,3 +1,4 @@
+import { ServerWaitStatus } from "./ServerWaitStatus";
 import type { ReactNode } from "react";
 
 export function CipherActions({
@@ -12,6 +13,7 @@ export function CipherActions({
   return (
     <div className="workspace__actions">
       {children}
+      <ServerWaitStatus active={disabled} />
       <button
         className="button button--secondary"
         type="button"

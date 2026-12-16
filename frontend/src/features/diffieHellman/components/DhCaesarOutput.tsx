@@ -80,9 +80,16 @@ export function DhCaesarOutput({ cipher }: { cipher: DhCaesarController }) {
               className="button button--secondary"
               type="button"
               disabled={!result && !cipher.isRunning && !cipher.error}
-              onClick={cipher.clearResult}
+              onClick={() => {
+                const output = cipher.result?.response.result ?? "";
+                const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+                cipher.setInputType("text");
+                cipher.setText(output);
+                cipher.setMode(mode);
+                cipher.clearResult();
+              }}
             >
-              Xóa
+              {cipher.mode === "encrypt" ? "Dùng để giải mã" : "Dùng để mã hóa"}
             </button>
           </div>
         </div>

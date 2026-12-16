@@ -1,3 +1,4 @@
+import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
 import { CipherModeSelector } from "../../../shared/components/CipherModeSelector";
@@ -43,7 +44,7 @@ export function VigenereWorkspace({ cipher }: VigenereWorkspaceProps) {
   }
 
   return (
-    <div className="cipher-workspace">
+    <ConfirmWorkspace className="cipher-workspace">
       <CipherIntro title="Vigenère" description="Mã hóa và giải mã văn bản bằng khóa dạng từ." />
       <CipherModeSelector
         value={cipher.mode}
@@ -53,8 +54,8 @@ export function VigenereWorkspace({ cipher }: VigenereWorkspaceProps) {
 
       <div className="helper-row">
         <span>
-          Chỉ chữ cái ASCII tiêu thụ dòng khóa; Unicode, số, dấu câu và khoảng trắng được giữ
-          nguyên.
+          Khóa chỉ dịch sang chữ tiếp theo khi gặp A–Z hoặc a–z. Các ký tự Unicode khác, số, dấu câu
+          và khoảng trắng được giữ nguyên.
         </span>
         <button
           className="button button--secondary"
@@ -89,8 +90,8 @@ export function VigenereWorkspace({ cipher }: VigenereWorkspaceProps) {
             value={cipher.key}
             error={cipher.keyError}
             placeholder="Ví dụ: LEMON"
-            description="Khóa Vigenère phải là chuỗi không rỗng chỉ gồm A–Z hoặc a–z."
-            hint="Backend nhận đúng giá trị đã nhập; chữ thường và chữ hoa cho cùng dòng khóa logic."
+            description="Nhập khóa Vigenère gồm ít nhất một chữ cái, chỉ dùng A–Z hoặc a–z."
+            hint="Khóa được gửi nguyên như bạn nhập tới máy chủ. Chữ hoa và chữ thường cho cùng một dòng khóa."
             disabled={cipher.isLoading}
             onChange={cipher.setKey}
           />
@@ -113,7 +114,14 @@ export function VigenereWorkspace({ cipher }: VigenereWorkspaceProps) {
           processingStatus={cipher.processingStatus}
           disabled={cipher.isLoading}
           onCopy={copyResult}
-          onClear={cipher.clearResult}
+          onClear={() => {
+            const output = cipher.result?.text ?? "";
+            const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
+            cipher.setInputType("text");
+            cipher.setText(output);
+            cipher.setMode(mode);
+            cipher.clearResult();
+          }}
           onDownload={cipher.downloadResult}
         />
       </KeyAlignedColumns>
@@ -121,6 +129,6 @@ export function VigenereWorkspace({ cipher }: VigenereWorkspaceProps) {
       {cipher.notice && (
         <Notification notice={cipher.notice} onClose={() => cipher.setNotice(null)} />
       )}
-    </div>
+    </ConfirmWorkspace>
   );
 }

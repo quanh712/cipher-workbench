@@ -1,3 +1,4 @@
+import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { RsaFilePicker } from "./RsaFilePicker";
 import { createPemExample } from "../demo/pemExample";
@@ -204,13 +205,13 @@ export function RsaPemPanel({
         }}
       >
         <p className="rsa__help">
-          Dùng khóa RSA định dạng PEM. Khóa số ở tab học thuật không dùng cho luồng này. Khóa riêng
-          và mật khẩu được gửi tới máy chủ để ký, rồi xóa khỏi form sau khi xử lý thành công hoặc
-          rời tab.
+          Dùng khóa RSA định dạng PEM; khóa số ở tab học thuật không dùng được ở đây. Khóa riêng và
+          mật khẩu được gửi tới máy chủ để ký, rồi xóa khỏi biểu mẫu sau khi xử lý thành công hoặc
+          khi bạn rời tab.
         </p>
         <p className="rsa__help">
           Nội dung file, khóa PEM và mật khẩu không được lưu vào lịch sử trình duyệt. Nếu bật lịch
-          sử máy chủ, backend có thể lưu nội dung ký.
+          sử máy chủ, máy chủ có thể lưu nội dung ký.
         </p>
         {exampleLoaded && (
           <p className="rsa__help" role="status">
@@ -314,6 +315,7 @@ export function RsaPemPanel({
         <button className="button button--primary" disabled={busy || !gateway?.standardSignature}>
           {busy ? "Đang xử lý…" : operation === "sign" ? "Ký PEM" : "Kiểm tra PEM"}
         </button>
+        <ServerWaitStatus active={busy} />
         {error && (
           <p className="rsa__message rsa__message--error" role="alert">
             {error}

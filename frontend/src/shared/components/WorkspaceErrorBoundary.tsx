@@ -17,7 +17,10 @@ export class WorkspaceErrorBoundary extends Component<
       <section className="panel workspace-error" role="alert">
         <h2>Không thể mở giao diện này</h2>
         <p>Kiểm tra kết nối mạng. Bạn có thể chọn công cụ khác hoặc tải lại trang để thử lại.</p>
-        <p>Tải lại trang sẽ xóa dữ liệu đang nhập chưa được tải xuống hoặc sao chép.</p>
+        <p>
+          Tải lại trang sẽ xóa dữ liệu đang nhập. Hãy sao chép hoặc tải xuống phần cần giữ trước khi
+          tải lại.
+        </p>
         <button
           className="button button--secondary"
           type="button"

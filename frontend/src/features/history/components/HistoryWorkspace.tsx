@@ -225,10 +225,11 @@ export function HistoryWorkspace({
         <div>
           <h2 id="history-title">Lịch sử thao tác</h2>
           <p>
-            Lịch sử thuộc hồ sơ trình duyệt này, lưu tối đa 1 giờ và có thể bị xóa sớm khi vượt hạn
-            mức. Không lưu khóa bí mật hoặc nội dung file. Chọn lại file để thực hiện lại thao tác.
-            Nhật ký thông thường chỉ lưu thông tin thao tác, không khôi phục bản rõ hoặc bản mã. Hãy
-            sao chép hoặc tải kết quả trước khi đóng trang.
+            Lịch sử được lưu trong hồ sơ trình duyệt này tối đa 1 giờ. Bản ghi có thể bị xóa sớm hơn
+            nếu vượt giới hạn lưu trữ. Lịch sử không lưu khóa bí mật hay nội dung file; bạn cần chọn
+            lại file nếu muốn thực hiện lại thao tác. Các bản ghi thông thường chỉ lưu thông tin
+            thao tác, không khôi phục bản rõ hoặc bản mã. Hãy sao chép hoặc tải kết quả trước khi
+            đóng trang.
           </p>
         </div>
       </div>

@@ -236,7 +236,7 @@ describe("Cipher Workbench", () => {
 
     await user.click(screen.getByRole("tab", { name: "Phân tích" }));
     expect(screen.getByText("LEMONL·EM·ONLE·", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText(/Dấu · là ký tự không tiêu thụ khóa/)).toBeInTheDocument();
+    expect(screen.getByText(/Dấu · đánh dấu ký tự được giữ nguyên/)).toBeInTheDocument();
   });
 
   it("decrypts the official Vigenère vector", async () => {
@@ -268,7 +268,7 @@ describe("Cipher Workbench", () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Phân tích" }));
-    expect(screen.getByText("Key Matrix 5×5", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText("Bảng khóa 5×5", { exact: true })).toBeInTheDocument();
     expect(screen.getByText(/HI → BM/)).toBeInTheDocument();
     expect(screen.getByText("HIDETHEGOLDINTHETREESTUMP", { exact: true })).toBeInTheDocument();
   });
@@ -368,7 +368,7 @@ describe("Cipher Workbench", () => {
     );
 
     await user.click(screen.getByRole("tab", { name: "Phân tích" }));
-    expect(screen.getByText(/kết quả chính thức lấy từ Backend/)).toBeInTheDocument();
+    expect(screen.getByText(/kết quả ở tab Văn bản do máy chủ trả về/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: /Caesar/ }));
     await user.click(columnar);
