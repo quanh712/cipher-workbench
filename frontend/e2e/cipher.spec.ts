@@ -87,8 +87,8 @@ test("keeps Caesar-style panels and result actions visible at 320px for every ci
   await page.goto("/");
 
   for (const algorithm of ["caesar", "vigenere", "playfair", "affine", "columnar"]) {
-    if (await page.getByRole("combobox", { name: "Thuật toán", exact: true }).isVisible())
-      await page.getByRole("combobox", { name: "Thuật toán", exact: true }).selectOption(algorithm);
+    if (await page.getByRole("combobox", { name: "Chọn thuật toán", exact: true }).isVisible())
+      await page.getByRole("combobox", { name: "Chọn thuật toán", exact: true }).selectOption(algorithm);
     else await page.locator(`#algorithm-tab-${algorithm}`).click();
     const columns = page.locator(".workspace__columns");
     const resultPanel = columns.locator(":scope > section:nth-child(2) .panel");
