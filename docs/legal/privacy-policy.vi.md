@@ -54,7 +54,7 @@ Bản public tắt cơ sở dữ liệu và lịch sử thao tác trên máy ch�
 
 Người vận hành xác nhận sử dụng gói Render miễn phí và không bật thêm analytics, dịch vụ giám sát, chuyển/lưu log hoặc sao lưu ngoài cấu hình dự án. Các luồng ứng dụng đã rà soát không tích hợp công cụ phân tích quảng cáo hoặc API AI.
 
-Theo [tài liệu Render](https://render.com/docs/logging), log dịch vụ trong trình xem log của workspace Hobby miễn phí được giữ **7 ngày**. Thời hạn này áp dụng cho log khả dụng trong trình xem, không phải cam kết xóa vật lý mọi bản sao kỹ thuật sau đúng 7 ngày. Các xử lý hạ tầng khác phụ thuộc dịch vụ nhà cung cấp.
+Người vận hành xác nhận workspace Render của dự án sử dụng gói **Hobby**. Theo [tài liệu Render](https://render.com/docs/logging), log dịch vụ trong trình xem của gói này được giữ **7 ngày**. Thời hạn này áp dụng cho log khả dụng trong trình xem, không phải cam kết xóa vật lý mọi bản sao kỹ thuật sau đúng 7 ngày. Các xử lý hạ tầng khác phụ thuộc dịch vụ nhà cung cấp.
 
 Máy chủ có log lỗi và access log. Đường dẫn được ghi có thể bao gồm chuỗi truy vấn của URL; không suy từ việc log lỗi giới hạn trường rằng mọi lớp log đều không có dữ liệu khác.
 

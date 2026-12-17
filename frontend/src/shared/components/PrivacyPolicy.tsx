@@ -258,10 +258,11 @@ export function PrivacyPolicy() {
               rà soát không tích hợp công cụ phân tích quảng cáo hoặc API AI.
             </p>
             <p>
+              Người vận hành xác nhận workspace Render của dự án sử dụng gói <strong>Hobby</strong>.
               Theo <a href="https://render.com/docs/logging">tài liệu Render</a>, log dịch vụ trong
-              trình xem log của workspace Hobby miễn phí được giữ <strong>7 ngày</strong>. Thời hạn
-              này áp dụng cho log khả dụng trong trình xem, không phải cam kết xóa vật lý mọi bản
-              sao kỹ thuật sau đúng 7 ngày. Các xử lý hạ tầng khác phụ thuộc dịch vụ nhà cung cấp.
+              trình xem của gói này được giữ <strong>7 ngày</strong>. Thời hạn này áp dụng cho log
+              khả dụng trong trình xem, không phải cam kết xóa vật lý mọi bản sao kỹ thuật sau đúng
+              7 ngày. Các xử lý hạ tầng khác phụ thuộc dịch vụ nhà cung cấp.
             </p>
             <p>
               Máy chủ có log lỗi và access log. Đường dẫn được ghi có thể bao gồm chuỗi truy vấn của
