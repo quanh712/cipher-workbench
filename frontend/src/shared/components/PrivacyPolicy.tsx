@@ -349,7 +349,7 @@ export function PrivacyPolicy() {
               , tính từ khi nhận yêu cầu đúng thủ tục.
             </p>
             <div
-              className="privacy-dialog__table"
+              className="privacy-dialog__table privacy-dialog__table--deadlines"
               role="region"
               tabIndex={0}
               aria-label="Loại yêu cầu"

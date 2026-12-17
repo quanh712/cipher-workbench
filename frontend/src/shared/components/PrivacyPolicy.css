@@ -86,6 +86,9 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.privacy-dialog__table--deadlines table {
+  min-width: 640px;
+}
 .privacy-dialog__table th,
 .privacy-dialog__table td {
   padding: 10px 12px;
