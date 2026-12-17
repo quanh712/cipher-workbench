@@ -366,7 +366,13 @@ test("privacy policy opens from footer and preserves work on desktop and mobile"
     await link.click();
     const dialog = page.getByRole("dialog", { name: "Chính sách bảo mật", exact: true });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText("Chính sách đang được hoàn thiện.");
+    await expect(dialog).toContainText("Phiên bản: 0.4");
+    await expect(dialog).toContainText("Ngày hiệu lực: 17/12/2026");
+    await expect(
+      dialog.getByRole("link", { name: "quanhh0712@gmail.com", exact: true }).first(),
+    ).toHaveAttribute("href", "mailto:quanhh0712@gmail.com");
+    await expect(dialog).toContainText("tối đa 12 tháng sau khi xử lý xong");
+    await expect(dialog).not.toContainText("Chính sách đang được hoàn thiện.");
     await expect(dialog).toContainText("Singapore");
     await expect(dialog).toContainText("1 giờ");
     await expect(dialog).not.toContainText("[ĐIỀN");
@@ -374,9 +380,7 @@ test("privacy policy opens from footer and preserves work on desktop and mobile"
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
       true,
     );
-    await dialog
-      .getByRole("heading", { name: "6. Bảo vệ dữ liệu và cập nhật" })
-      .scrollIntoViewIfNeeded();
+    await dialog.getByRole("heading", { name: "7. Cập nhật chính sách" }).scrollIntoViewIfNeeded();
     await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
     await expect(dialog).not.toBeVisible();
     await expect(link).toBeFocused();

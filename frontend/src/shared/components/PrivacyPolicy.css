@@ -71,12 +71,30 @@
   color: var(--muted);
   font-size: 13px;
 }
-.privacy-dialog__notice {
-  padding: 16px;
-  background: var(--surface);
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
+.privacy-dialog__content h4 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+}
+.privacy-dialog__table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 16px 0;
+}
+.privacy-dialog__table table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 14px;
+  line-height: 1.6;
+}
+.privacy-dialog__table th,
+.privacy-dialog__table td {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.privacy-dialog__table th {
+  background: var(--surface);
 }
 @media (max-width: 480px) {
   .privacy-dialog__header {
