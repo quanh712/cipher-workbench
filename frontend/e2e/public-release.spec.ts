@@ -470,13 +470,13 @@ test("workspace download failure preserves navigation and other drafts", async (
   await page.locator("#algorithm-tab-rsa").click();
   page.once("dialog", (dialog) => dialog.accept());
   // The prerendered heading is visible before the async entry attaches handlers.
-  // Wait for the actual reload, including async scripts, before selecting RSA.
+  // Wait for the actual reload; the URL restores RSA after async hydration.
   await Promise.all([
     page.waitForEvent("load"),
     page.getByRole("button", { name: "Tải lại trang", exact: true }).click(),
   ]);
-  await expect(page.getByRole("heading", { name: "Caesar", exact: true })).toBeVisible();
-  await page.locator("#algorithm-tab-rsa").click();
+  await expect(page).toHaveURL(/\?algorithm=rsa$/);
+  await expect(page.locator("#algorithm-tab-rsa")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "RSA từng bước", exact: true })).toBeVisible();
 });
 
