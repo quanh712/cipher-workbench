@@ -14,11 +14,7 @@ const json = (body: unknown, status = 200) =>
 const result = () => screen.queryByRole("region", { name: "Kết quả thiết lập bí mật chung" });
 const input = (name: string) => screen.getByRole("textbox", { name });
 const example = () => fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
-const openDh = () =>
-  fireEvent.click(
-    screen.queryByRole("tab", { name: /Diffie–Hellman/ }) ??
-      screen.getByRole("button", { name: /Diffie–Hellman/ }),
-  );
+const openDh = () => fireEvent.click(screen.getByRole("tab", { name: /Diffie–Hellman/ }));
 const start = (task: "exchange" | "random") =>
   fireEvent.click(
     screen.getByRole("button", {

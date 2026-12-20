@@ -22,7 +22,7 @@ test("all algorithms protect drafts and release the warning after reset", async 
     "diffie-hellman",
   ]) {
     if (await page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" }).isVisible()) {
-      await page.getByRole("button", { name: /Caesar/ }).click();
+      await page.getByRole("tab", { name: /Caesar/ }).click();
     }
     await page.locator(`#algorithm-tab-${algorithm}`).click();
     await expect.poll(wouldWarn).toBe(false);
@@ -34,7 +34,7 @@ test("all algorithms protect drafts and release the warning after reset", async 
     await page.getByRole("button", { name: "Đặt lại tất cả", exact: true }).click();
     await expect.poll(wouldWarn).toBe(false);
   }
-  await page.getByRole("button", { name: /Caesar/ }).click();
+  await page.getByRole("tab", { name: /Caesar/ }).click();
   // These drafts live in RSA panels, independently of the shared key controller.
   await page.locator("#algorithm-tab-rsa").click();
   await page.getByRole("tab", { name: "Chữ ký PEM", exact: true }).click();
@@ -540,7 +540,8 @@ test("home requires a choice, preserves drafts and supports Back and direct link
   await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true })).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("button", { name: /Caesar/ }).click();
+  await expect(page.getByRole("tab", { selected: true })).toHaveCount(0);
+  await page.getByRole("tab", { name: /Caesar/ }).click();
   const input = page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true });
   await input.fill("Navigation draft");
   await page.getByRole("link", { name: "Cipher Workbench", exact: true }).click();
@@ -548,9 +549,16 @@ test("home requires a choice, preserves drafts and supports Back and direct link
   await page.goBack();
   await expect(input).toHaveValue("Navigation draft");
   await page.getByRole("link", { name: "Cipher Workbench", exact: true }).click();
-  await page.getByRole("button", { name: /Caesar/ }).click();
+  await page.getByRole("tab", { name: /Caesar/ }).click();
   await expect(input).toHaveValue("Navigation draft");
   await input.fill("");
+  await page.getByRole("link", { name: "Cipher Workbench", exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const selector = page.getByRole("combobox", { name: "Chọn thuật toán" });
+  await expect(selector).toHaveValue("");
+  await selector.selectOption("vigenere");
+  await expect(page.getByRole("heading", { name: "Vigenère", exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/?algorithm=rsa&rsaTab=pem");
   await expect(page.getByRole("tab", { name: "Chữ ký PEM", exact: true })).toHaveAttribute(
     "aria-selected",

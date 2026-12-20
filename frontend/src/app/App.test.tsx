@@ -383,7 +383,7 @@ describe("Cipher Workbench", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /Đặt lại tất cả/ }));
-    await user.click(screen.getByRole("button", { name: /Hệ mã hàng/ }));
+    await user.click(screen.getByRole("tab", { name: /Hệ mã hàng/ }));
     expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Khóa cột" })).toHaveValue("");
   });
@@ -431,7 +431,7 @@ describe("Cipher Workbench", () => {
     expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Nội dung đầu vào" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Playfair/ }));
+    await user.click(screen.getByRole("tab", { name: /Playfair/ }));
     expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Khóa Playfair" })).toHaveValue("");
     expect(screen.getByText("Kết quả sẽ hiển thị ở đây sau khi xử lý.")).toBeInTheDocument();

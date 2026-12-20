@@ -99,7 +99,7 @@ it("preserves drafts when reset is cancelled and clears them only after confirma
   vi.mocked(window.confirm).mockReturnValue(true);
   fireEvent.click(screen.getByRole("button", { name: "Đặt lại tất cả" }));
   expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: /Caesar/ }));
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
   expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("");
   expect(screen.queryByText("Khoor Zruog")).not.toBeInTheDocument();
   const unload = new Event("beforeunload", { cancelable: true });

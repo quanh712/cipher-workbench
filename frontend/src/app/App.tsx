@@ -276,32 +276,7 @@ export function App({
               </Suspense>
             </WorkspaceErrorBoundary>
           )}
-          {!showHistory && !algorithm && (
-            <section className="algorithm-home" aria-labelledby="choose-algorithm-title">
-              <h2 id="choose-algorithm-title">Chọn thuật toán để bắt đầu</h2>
-              <p>Tìm hiểu từng thuật toán bằng văn bản, file và khóa thử nghiệm.</p>
-              {invalidAlgorithm && (
-                <p role="status">
-                  Thuật toán trong liên kết không khả dụng. Hãy chọn lại bên dưới.
-                </p>
-              )}
-              <div className="algorithm-home__grid">
-                {cipherAlgorithms.map((item) => (
-                  <button
-                    type="button"
-                    className="algorithm-home__card"
-                    key={item.value}
-                    disabled={isLoading}
-                    onClick={() => changeAlgorithm(item.value)}
-                  >
-                    <strong>{item.name}</strong>
-                    <span>{item.description}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-          <div hidden={showHistory || !algorithm}>
+          <div hidden={showHistory}>
             <aside className="practice-notice" aria-label="Lưu ý trước khi nhập dữ liệu">
               <strong>Chỉ dùng dữ liệu và khóa thử nghiệm.</strong> Đây là công cụ học tập. Văn bản,
               nội dung file và khóa bạn dùng để thực hiện thao tác được gửi tới máy chủ.{" "}
@@ -310,12 +285,20 @@ export function App({
               </a>
               .
             </aside>
-            {algorithm && (
-              <CipherAlgorithmSelector
-                value={algorithm}
-                disabled={isLoading}
-                onChange={changeAlgorithm}
-              />
+            <CipherAlgorithmSelector
+              value={algorithm}
+              disabled={isLoading}
+              onChange={changeAlgorithm}
+            />
+            {!algorithm && (
+              <section aria-labelledby="choose-algorithm-title">
+                <h2 id="choose-algorithm-title">Chọn thuật toán để bắt đầu</h2>
+                {invalidAlgorithm && (
+                  <p role="status">
+                    Thuật toán trong liên kết không khả dụng. Hãy chọn lại bên trên.
+                  </p>
+                )}
+              </section>
             )}
             {[...cipherAlgorithms]
               .sort((a, b) => Number(b.value === algorithm) - Number(a.value === algorithm))

@@ -52,7 +52,7 @@ describe("DES app registration", () => {
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible(),
     );
-    fireEvent.click(screen.getByRole("button", { name: /DES/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /DES/ }));
     expect(await screen.findByLabelText("Nội dung đầu vào DES")).toHaveValue("");
     expect(screen.getByLabelText("Khóa DES")).toHaveValue("");
   });

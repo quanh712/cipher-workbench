@@ -14,10 +14,7 @@ beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=cae
 afterEach(() => vi.unstubAllEnvs());
 
 async function openDh() {
-  fireEvent.click(
-    screen.queryByRole("tab", { name: /Diffie–Hellman/ }) ??
-      screen.getByRole("button", { name: /Diffie–Hellman/ }),
-  );
+  fireEvent.click(screen.getByRole("tab", { name: /Diffie–Hellman/ }));
   await screen.findByRole("button", { name: "Thiết lập bí mật chung" });
 }
 function submit() {
@@ -42,9 +39,7 @@ describe("Diffie–Hellman app registration", () => {
     vi.stubEnv("VITE_ENABLE_DIFFIE_HELLMAN", "true");
     render(<App />);
     const user = userEvent.setup();
-    const tab =
-      screen.queryByRole("tab", { name: /Diffie–Hellman/ }) ??
-      screen.getByRole("button", { name: /Diffie–Hellman/ });
+    const tab = screen.getByRole("tab", { name: /Diffie–Hellman/ });
     screen.getByRole("tab", { name: /Caesar/ }).focus();
     await user.keyboard("{End}");
     expect(tab).toHaveFocus();

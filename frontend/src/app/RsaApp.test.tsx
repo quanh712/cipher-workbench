@@ -62,7 +62,7 @@ describe("RSA app registration", () => {
     expect(screen.getByRole("textbox", { name: "p · số nguyên tố" })).toHaveValue("101");
     fireEvent.click(screen.getByRole("button", { name: "Đặt lại tất cả" }));
     expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /RSA/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /RSA/ }));
     await screen.findByRole("heading", { name: "RSA từng bước" });
     for (const input of screen.getAllByRole("textbox")) expect(input).toHaveValue("");
     expect(screen.queryByText("{7, 187}", { exact: true })).not.toBeInTheDocument();

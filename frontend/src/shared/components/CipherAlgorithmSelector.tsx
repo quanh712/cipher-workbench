@@ -3,7 +3,7 @@ import { getCipherAlgorithms } from "../config/cipherAlgorithms";
 import type { CipherAlgorithm } from "../types/cipher";
 
 interface CipherAlgorithmSelectorProps {
-  value: CipherAlgorithm;
+  value: CipherAlgorithm | null;
   disabled: boolean;
   onChange: (algorithm: CipherAlgorithm) => void;
 }
@@ -39,10 +39,13 @@ export function CipherAlgorithmSelector({
       <select
         className="algorithm-select-mobile"
         aria-label="Chọn thuật toán"
-        value={value}
+        value={value ?? ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as CipherAlgorithm)}
       >
+        <option value="" disabled>
+          Chọn thuật toán…
+        </option>
         {cipherAlgorithms.map((algorithm) => (
           <option key={algorithm.value} value={algorithm.value}>
             {algorithm.name}
@@ -66,7 +69,7 @@ export function CipherAlgorithmSelector({
             role="tab"
             aria-controls={`algorithm-panel-${algorithm.value}`}
             aria-selected={value === algorithm.value}
-            tabIndex={value === algorithm.value ? 0 : -1}
+            tabIndex={value === algorithm.value || (value === null && index === 0) ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(algorithm.value)}
             onKeyDown={(event) => selectWithKeyboard(event, index)}

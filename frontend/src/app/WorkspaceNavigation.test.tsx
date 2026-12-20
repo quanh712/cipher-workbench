@@ -16,6 +16,11 @@ describe("workspace URLs", () => {
       );
       expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
       expect(screen.queryByRole("textbox", { name: "Nội dung đầu vào" })).not.toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /Caesar/ })).toHaveAttribute("aria-selected", "false");
+      expect(screen.getByRole("tab", { name: /Caesar/ })).toHaveAttribute("tabindex", "0");
+      expect(screen.getByRole("combobox", { name: "Chọn thuật toán", hidden: true })).toHaveValue(
+        "",
+      );
       expect(window.history.length).toBe(historyLength);
       expect(window.history.state).toEqual({ visit: "initial" });
       const original = new URL(path, window.location.origin);
@@ -121,13 +126,34 @@ it("returns home without losing drafts and exposes history before choosing", asy
   fireEvent.click(screen.getByRole("button", { name: "Lịch sử thao tác" }));
   expect(await screen.findByRole("heading", { name: /Lịch sử thao tác/ })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Công cụ" }));
-  fireEvent.click(screen.getByRole("button", { name: /Caesar/ }));
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
   fireEvent.input(screen.getByRole("textbox", { name: "Nội dung đầu vào" }), {
     target: { value: "DRAFT" },
   });
   fireEvent.click(screen.getByRole("link", { name: "Cipher Workbench" }));
   expect(window.location.search).toBe("");
   expect(screen.queryByRole("textbox", { name: "Nội dung đầu vào" })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /Caesar/ }));
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
   expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("DRAFT");
+});
+
+it("selects the first tool from the original selector with the keyboard", async () => {
+  window.history.replaceState(null, "", "/");
+  render(<App />);
+  fireEvent.keyDown(screen.getByRole("tab", { name: /Caesar/ }), { key: "ArrowRight" });
+  expect(await screen.findByRole("heading", { name: "Vigenère" })).toBeVisible();
+  expect(window.location.search).toBe("?algorithm=vigenere");
+});
+
+it("starts the mobile selector with a placeholder and opens the chosen tool below it", async () => {
+  window.history.replaceState(null, "", "/");
+  render(<App />);
+  const select = screen.getByRole("combobox", { name: "Chọn thuật toán", hidden: true });
+  fireEvent.change(select, { target: { value: "caesar" } });
+  expect(await screen.findByRole("heading", { name: "Caesar" })).toBeVisible();
+  expect(select).toHaveValue("caesar");
+  expect(
+    select.compareDocumentPosition(screen.getByRole("heading", { name: "Caesar" })) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });
