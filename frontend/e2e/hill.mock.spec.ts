@@ -41,7 +41,7 @@ test("Hill UI uses Backend blocks and fits desktop and 375px", async ({ page }, 
       body: JSON.stringify(body),
     });
   });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Hill/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
   await expect(page.getByRole("button", { name: "Mã hóa" })).toBeEnabled();

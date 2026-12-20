@@ -1,3 +1,4 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,10 +9,15 @@ import {
 import { createDhPresetResult } from "../features/diffieHellman/test/fixtures";
 import { App } from "./App";
 
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
+
 afterEach(() => vi.unstubAllEnvs());
 
 async function openDh() {
-  fireEvent.click(screen.getByRole("tab", { name: /Diffie–Hellman/ }));
+  fireEvent.click(
+    screen.queryByRole("tab", { name: /Diffie–Hellman/ }) ??
+      screen.getByRole("button", { name: /Diffie–Hellman/ }),
+  );
   await screen.findByRole("button", { name: "Thiết lập bí mật chung" });
 }
 function submit() {
@@ -36,7 +42,9 @@ describe("Diffie–Hellman app registration", () => {
     vi.stubEnv("VITE_ENABLE_DIFFIE_HELLMAN", "true");
     render(<App />);
     const user = userEvent.setup();
-    const tab = screen.getByRole("tab", { name: /Diffie–Hellman/ });
+    const tab =
+      screen.queryByRole("tab", { name: /Diffie–Hellman/ }) ??
+      screen.getByRole("button", { name: /Diffie–Hellman/ });
     screen.getByRole("tab", { name: /Caesar/ }).focus();
     await user.keyboard("{End}");
     expect(tab).toHaveFocus();
@@ -76,7 +84,7 @@ describe("Diffie–Hellman app registration", () => {
       expect(screen.getByRole("textbox", { name: label })).toHaveValue(value);
     }
     fireEvent.click(screen.getByRole("button", { name: "Đặt lại tất cả" }));
-    expect(screen.getByRole("tab", { name: /Caesar/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
     await openDh();
     for (const [label, value] of [
       ["Số nguyên tố q", ""],

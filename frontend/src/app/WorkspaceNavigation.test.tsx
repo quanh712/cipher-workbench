@@ -5,6 +5,27 @@ import { App } from "./App";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("workspace URLs", () => {
+  it.each(["/", "/?source=bookmark#intro"])(
+    "opens the chooser at %s without selecting an algorithm or adding history",
+    async (path) => {
+      window.history.replaceState({ visit: "initial" }, "", path);
+      const historyLength = window.history.length;
+      render(<App />);
+      await waitFor(() =>
+        expect(new URLSearchParams(window.location.search).get("algorithm")).toBe(null),
+      );
+      expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+      expect(screen.queryByRole("textbox", { name: "Nội dung đầu vào" })).not.toBeInTheDocument();
+      expect(window.history.length).toBe(historyLength);
+      expect(window.history.state).toEqual({ visit: "initial" });
+      const original = new URL(path, window.location.origin);
+      expect(window.location.hash).toBe(original.hash);
+      expect(new URLSearchParams(window.location.search).get("source")).toBe(
+        original.searchParams.get("source"),
+      );
+    },
+  );
+
   it("opens a shared RSA PEM link without making a cryptographic request", async () => {
     vi.stubEnv("VITE_ENABLE_RSA", "true");
     window.history.replaceState(null, "", "/?algorithm=rsa&rsaTab=pem");
@@ -63,7 +84,13 @@ describe("workspace URLs", () => {
     vi.stubEnv("VITE_ENABLE_RSA", "false");
     window.history.replaceState(null, "", `/?algorithm=${algorithm}&rsaTab=unknown&view=invalid`);
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Caesar" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Chọn thuật toán để bắt đầu" }),
+    ).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("không khả dụng");
+    await waitFor(() =>
+      expect(new URLSearchParams(window.location.search).get("algorithm")).toBe(null),
+    );
   });
 
   it("keeps the selected tool when closing a direct policy link", async () => {
@@ -86,4 +113,21 @@ describe("workspace URLs", () => {
     expect(window.location.search).toBe("?algorithm=vigenere");
     expect(await screen.findByRole("heading", { name: "Vigenère" })).toBeVisible();
   });
+});
+
+it("returns home without losing drafts and exposes history before choosing", async () => {
+  window.history.replaceState(null, "", "/");
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Lịch sử thao tác" }));
+  expect(await screen.findByRole("heading", { name: /Lịch sử thao tác/ })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Công cụ" }));
+  fireEvent.click(screen.getByRole("button", { name: /Caesar/ }));
+  fireEvent.input(screen.getByRole("textbox", { name: "Nội dung đầu vào" }), {
+    target: { value: "DRAFT" },
+  });
+  fireEvent.click(screen.getByRole("link", { name: "Cipher Workbench" }));
+  expect(window.location.search).toBe("");
+  expect(screen.queryByRole("textbox", { name: "Nội dung đầu vào" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Caesar/ }));
+  expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("DRAFT");
 });

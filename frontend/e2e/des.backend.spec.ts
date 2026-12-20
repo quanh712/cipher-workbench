@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const key = "133457799BBCDFF1";
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /DES.*Khả dụng/ }).click();
   await page.getByLabel("Khóa DES").fill(key);
 });

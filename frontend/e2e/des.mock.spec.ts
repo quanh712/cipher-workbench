@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   // History is unrelated to DES; no Backend is needed for this suite.
   await page.route("**/api/**", (route) => route.fulfill({ status: 503, body: "unavailable" }));
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
 });
 
 test("flag off hides DES", async ({ page }, info) => {

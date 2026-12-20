@@ -60,7 +60,7 @@ test("filters DH history, paginates and retries a server error", async ({ page }
       await route.fulfill({ json: { success: true, result: { items: [], nextCursor: null } } });
     }
   });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "Lịch sử thao tác" }).click();
   await page
     .getByRole("combobox", { name: "Thuật toán", exact: true })

@@ -1,6 +1,9 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
 
 vi.mock("../features/rsa/services/rsaApi", async () => {
   const { createRsaGateway } = await import("../features/rsa/test/createRsaGateway");
@@ -58,8 +61,8 @@ describe("RSA app registration", () => {
     expect(screen.getByRole("textbox", { name: "Thông điệp" })).toHaveValue("Nội dung mới 😀");
     expect(screen.getByRole("textbox", { name: "p · số nguyên tố" })).toHaveValue("101");
     fireEvent.click(screen.getByRole("button", { name: "Đặt lại tất cả" }));
-    expect(screen.getByRole("tab", { name: /Caesar/ })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(rsaTab);
+    expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /RSA/ }));
     await screen.findByRole("heading", { name: "RSA từng bước" });
     for (const input of screen.getAllByRole("textbox")) expect(input).toHaveValue("");
     expect(screen.queryByText("{7, 187}", { exact: true })).not.toBeInTheDocument();

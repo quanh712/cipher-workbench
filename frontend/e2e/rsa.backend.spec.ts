@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   const mobileSelector = page.getByRole("combobox", { name: "Chọn thuật toán" });
   if (await mobileSelector.isVisible()) await mobileSelector.selectOption("rsa");
   else await page.getByRole("tab", { name: /RSA.*Khả dụng/ }).click();
@@ -239,7 +239,7 @@ test("private signature history survives reload, reuses without submitting, dele
   const other = await browser.newContext({ baseURL });
   try {
     const isolated = await other.newPage();
-    await isolated.goto("/");
+    await isolated.goto("/?algorithm=caesar");
     expect(
       await isolated.evaluate(async (id) => (await fetch(`/api/rsa/history/${id}`)).status, id),
     ).toBe(404);

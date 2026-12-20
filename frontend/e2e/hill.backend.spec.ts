@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function openHill(page: Page) {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Hill/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
   await page.getByRole("textbox", { name: "Văn bản đầu vào" }).fill("");

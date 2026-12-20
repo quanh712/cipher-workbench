@@ -2194,3 +2194,42 @@ summary:focus-visible {
     min-height: 44px;
   }
 }
+
+.algorithm-home {
+  padding: 1.5rem;
+}
+.algorithm-home h2 {
+  margin-top: 0;
+}
+.algorithm-home__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.algorithm-home__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+  padding: 1.25rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  cursor: pointer;
+  font: inherit;
+}
+.algorithm-home__card strong {
+  font-size: 1.125rem;
+}
+.algorithm-home__card span {
+  line-height: 1.5;
+}
+.algorithm-home__card:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.algorithm-home__card:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}

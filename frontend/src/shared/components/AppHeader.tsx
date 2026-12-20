@@ -5,9 +5,10 @@ import { CipherMark } from "./CipherMark";
 interface AppHeaderProps {
   disabled: boolean;
   onReset: () => void;
+  onHome?: () => void;
 }
 
-export function AppHeader({ disabled, onReset }: AppHeaderProps) {
+export function AppHeader({ disabled, onReset, onHome }: AppHeaderProps) {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -15,9 +16,11 @@ export function AppHeader({ disabled, onReset }: AppHeaderProps) {
       <div className="nav__inner">
         <a
           className="logo brand-lockup"
-          href="#"
+          href="/"
           onClick={(event) => {
             event.preventDefault();
+            if (disabled) return;
+            onHome?.();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           aria-label="Cipher Workbench"

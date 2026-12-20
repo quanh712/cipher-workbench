@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 test("keeps the input panel visually identical to Caesar", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   const settleStyles = () =>
     page.evaluate(
       () =>
@@ -95,7 +95,7 @@ test("keeps the input panel visually identical to Caesar", async ({ page }) => {
 });
 
 test("uses the real FastAPI text contract through the Vite proxy", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
 
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
   await page.getByRole("button", { name: "Mã hóa" }).click();
@@ -105,7 +105,7 @@ test("uses the real FastAPI text contract through the Vite proxy", async ({ page
 });
 
 test("uses the real Vigenère text contract", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Vigenère/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
 
@@ -118,7 +118,7 @@ test("uses the real Vigenère text contract", async ({ page }) => {
 });
 
 test("uses the real Vigenère decrypt contract", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Vigenère/ }).click();
   await page.getByRole("radio", { name: /Giải mã/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("Lxfopv ef rnhr!");
@@ -131,7 +131,7 @@ test("uses the real Vigenère decrypt contract", async ({ page }) => {
 });
 
 test("uses the real Playfair text contract", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
 
@@ -148,7 +148,7 @@ test("uses the real Playfair text contract", async ({ page }) => {
 });
 
 test("wraps long normalized Playfair input inside its analysis panel", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("HELLO WORLD ".repeat(80));
@@ -184,7 +184,7 @@ test("wraps long normalized Playfair input inside its analysis panel", async ({ 
 });
 
 test("uses Playfair padding metadata and preserves access to the raw result", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("radio", { name: /Giải mã/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("BOFTFT");
@@ -206,7 +206,7 @@ test("uses Playfair padding metadata and preserves access to the raw result", as
 });
 
 test("keeps Playfair padding details in the scrollable analysis tab", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("radio", { name: /Giải mã/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("OEKCBOFTFT".repeat(100));
@@ -240,7 +240,7 @@ test("keeps Playfair padding details in the scrollable analysis tab", async ({ p
 });
 
 test("caps long Playfair file output at the key panel", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
   await page.getByRole("button", { name: "File .txt" }).click();
@@ -271,7 +271,7 @@ test("caps long Playfair file output at the key panel", async ({ page }) => {
 test("keeps a long Playfair decrypt panel aligned and resets text scroll when filtering", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("radio", { name: /Giải mã/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("OEKCBOFTFT".repeat(390));
@@ -316,7 +316,7 @@ test("keeps a long Playfair decrypt panel aligned and resets text scroll when fi
 });
 
 test("uses Backend padding filtering for Playfair text and file decrypt", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("radio", { name: /Giải mã/ }).click();
   await page.getByRole("textbox", { name: "Khóa Playfair" }).fill("PLAYFAIR EXAMPLE");
@@ -352,7 +352,7 @@ test("uses Backend padding filtering for Playfair text and file decrypt", async 
 });
 
 test("uses the real Affine text contract in both directions", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Affine/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
 
@@ -370,7 +370,7 @@ test("uses the real Affine text contract in both directions", async ({ page }) =
 });
 
 test("uses the real Columnar text contract and exactly round-trips Unicode", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Hệ mã hàng/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("😀A𝄞é");
   await page.getByRole("textbox", { name: "Khóa cột" }).fill(" { 2 1 3 } ");
@@ -389,7 +389,7 @@ test("uses the real Columnar text contract and exactly round-trips Unicode", asy
 });
 
 test("matches the canonical Columnar example on the real Backend", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Hệ mã hàng/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ" }).click();
 
@@ -405,7 +405,7 @@ test("matches the canonical Columnar example on the real Backend", async ({ page
 test("previews and downloads a Columnar BOM file using separate Backend requests", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Hệ mã hàng/ }).click();
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
@@ -432,7 +432,7 @@ test("previews and downloads a Columnar BOM file using separate Backend requests
 });
 
 test("keeps large Affine text keys as exact JSON integers", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Affine/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("HELLO");
   await page.getByRole("textbox", { name: "Khóa nhân a" }).fill("9007199254740993");
@@ -445,7 +445,7 @@ test("keeps large Affine text keys as exact JSON integers", async ({ page }) => 
 });
 
 test("previews and downloads an Affine file with the real Backend", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Affine/ }).click();
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
@@ -469,7 +469,7 @@ test("previews and downloads an Affine file with the real Backend", async ({ pag
 });
 
 test("previews and downloads a Playfair file with two server requests", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
@@ -492,7 +492,7 @@ test("previews and downloads a Playfair file with two server requests", async ({
 });
 
 test("previews and downloads a Vigenère file with two requests", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Vigenère/ }).click();
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
@@ -519,7 +519,7 @@ test("keeps a long Vigenère file result within the input panel and scrolls its 
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Vigenère/ }).click();
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
@@ -552,7 +552,7 @@ for (const algorithm of ["Caesar", "Affine"] as const) {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/");
+    await page.goto("/?algorithm=caesar");
     await page.getByRole("tab", { name: new RegExp(algorithm) }).click();
     await page.getByRole("button", { name: "Tạo ví dụ" }).click();
     await page.getByRole("button", { name: "File .txt" }).click();
@@ -581,7 +581,7 @@ for (const algorithm of ["Caesar", "Affine"] as const) {
 }
 
 test("sends a large key as an exact JSON integer token", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("A");
   await page.getByRole("textbox", { name: "Khóa Caesar" }).fill("9007199254740993");
 
@@ -594,7 +594,7 @@ test("sends a large key as an exact JSON integer token", async ({ page }) => {
 });
 
 test("previews and downloads a file with two server requests", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
     name: "bao.cao.v2.txt",
@@ -612,7 +612,7 @@ test("previews and downloads a file with two server requests", async ({ page }) 
 });
 
 test("shows the canonical backend message for invalid UTF-8", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "File .txt" }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
     name: "invalid.txt",
@@ -646,7 +646,7 @@ for (const width of [1280, 375]) {
         },
       });
     });
-    await page.goto("/");
+    await page.goto("/?algorithm=caesar");
     await page.getByRole("tab", { name: /Playfair/ }).click();
     const panel = page.locator(".playfair-output-panel > .panel");
     const input = page.locator(".workspace__input-column > section:first-child > .panel");

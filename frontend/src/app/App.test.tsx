@@ -1,7 +1,10 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
 
 describe("Cipher Workbench", () => {
   it("shows each algorithm title before its mode selector and fills samples on demand", async () => {
@@ -380,7 +383,7 @@ describe("Cipher Workbench", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /Đặt lại tất cả/ }));
-    await user.click(columnar);
+    await user.click(screen.getByRole("button", { name: /Hệ mã hàng/ }));
     expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Khóa cột" })).toHaveValue("");
   });
@@ -416,7 +419,7 @@ describe("Cipher Workbench", () => {
     expect(screen.queryByText("Đã sao chép đầu vào.")).not.toBeInTheDocument();
   });
 
-  it("returns to Caesar when the workspace is refreshed", async () => {
+  it("returns to the chooser and clears drafts when all workspaces are reset", async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -425,10 +428,10 @@ describe("Cipher Workbench", () => {
     await user.type(screen.getByRole("textbox", { name: "Khóa Playfair" }), "Key");
     await user.click(screen.getByRole("button", { name: /Đặt lại tất cả/ }));
 
-    expect(screen.getByRole("tab", { name: /Caesar/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "Nội dung đầu vào" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /Playfair/ }));
+    await user.click(screen.getByRole("button", { name: /Playfair/ }));
     expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Khóa Playfair" })).toHaveValue("");
     expect(screen.getByText("Kết quả sẽ hiển thị ở đây sau khi xử lý.")).toBeInTheDocument();

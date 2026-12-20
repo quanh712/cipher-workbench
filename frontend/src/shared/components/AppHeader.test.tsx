@@ -1,8 +1,11 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { THEME_STORAGE_KEY } from "../hooks/useTheme";
 import { AppHeader } from "./AppHeader";
+
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
 
 function mockSystemTheme(initiallyDark: boolean) {
   let changeListener: ((event: Event) => void) | undefined;

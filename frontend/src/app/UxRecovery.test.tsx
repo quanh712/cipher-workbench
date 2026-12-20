@@ -1,3 +1,4 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -7,6 +8,8 @@ import { useRsaCipher } from "../features/rsa/hooks/useRsaCipher";
 import { createRsaGateway } from "../features/rsa/test/createRsaGateway";
 import { Notification } from "../shared/components/Notification";
 import { HISTORY_KEY } from "../features/history/services/browserHistory";
+
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -95,6 +98,8 @@ it("preserves drafts when reset is cancelled and clears them only after confirma
   expect(screen.getByRole("tabpanel", { name: "Văn bản" })).toBeVisible();
   vi.mocked(window.confirm).mockReturnValue(true);
   fireEvent.click(screen.getByRole("button", { name: "Đặt lại tất cả" }));
+  expect(screen.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Caesar/ }));
   expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("");
   expect(screen.queryByText("Khoor Zruog")).not.toBeInTheDocument();
   const unload = new Event("beforeunload", { cancelable: true });

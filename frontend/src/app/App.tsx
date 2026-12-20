@@ -95,7 +95,7 @@ export function App({
   const playfair = usePlayfairCipher();
   const affine = useAffineCipher(affineApi);
   const columnar = useColumnarCipher(columnarApi);
-  const { algorithm, showHistory, rsaTab, navigate } = useWorkspaceNavigation();
+  const { algorithm, showHistory, rsaTab, invalidAlgorithm, navigate } = useWorkspaceNavigation();
   const [verification, setVerification] = useState<VerificationDraft | undefined>();
   const hill = useHillCipher(hillApi, algorithm === "hill" && !showHistory);
   const des = useDesCipher(desGateway, algorithm === "des" && !showHistory);
@@ -126,10 +126,10 @@ export function App({
       ),
   );
   const hillOpened = useRef(algorithm === "hill");
-  const [opened, setOpened] = useState<CipherAlgorithm[]>([algorithm]);
+  const [opened, setOpened] = useState<CipherAlgorithm[]>(algorithm ? [algorithm] : []);
   // A shared URL can select a lazy panel after prerender hydration.
   // Remember that visit too, so later navigation keeps its in-memory draft.
-  if (!opened.includes(algorithm)) setOpened([...opened, algorithm]);
+  if (algorithm && !opened.includes(algorithm)) setOpened([...opened, algorithm]);
   const [resetVersion, setResetVersion] = useState(0);
   const [reuseVersion, setReuseVersion] = useState(0);
   const cipherAlgorithms = getCipherAlgorithms();
@@ -150,10 +150,10 @@ export function App({
       )
     )
       return;
-    setOpened(["caesar"]);
+    setOpened([]);
     setResetVersion((n) => n + 1);
     setVerification(undefined);
-    navigate({ algorithm: "caesar", showHistory: false, rsaTab: "encrypt" });
+    navigate({ algorithm: null, showHistory: false, rsaTab: "encrypt" });
     cipher.resetAll();
     vigenere.resetAll();
     playfair.resetAll();
@@ -175,7 +175,7 @@ export function App({
     if (nextAlgorithm === "hill" && !hillOpened.current) {
       const drafts = { caesar: cipher, vigenere, playfair, affine, columnar, des };
       const current =
-        algorithm === "hill" || algorithm === "rsa" || algorithm === "diffie-hellman"
+        !algorithm || algorithm === "hill" || algorithm === "rsa" || algorithm === "diffie-hellman"
           ? null
           : drafts[algorithm];
       hill.seedText(current?.inputType === "text" ? current.text : "");
@@ -207,7 +207,11 @@ export function App({
   return (
     <>
       <WorkbenchBackground />
-      <AppHeader disabled={isLoading} onReset={resetWorkspace} />
+      <AppHeader
+        disabled={isLoading}
+        onReset={resetWorkspace}
+        onHome={() => navigate({ algorithm: null, showHistory: false, rsaTab: "encrypt" })}
+      />
       <main className="page">
         <header className="hero">
           <WorkbenchBackground variant="hex" />
@@ -272,7 +276,32 @@ export function App({
               </Suspense>
             </WorkspaceErrorBoundary>
           )}
-          <div hidden={showHistory}>
+          {!showHistory && !algorithm && (
+            <section className="algorithm-home" aria-labelledby="choose-algorithm-title">
+              <h2 id="choose-algorithm-title">Chọn thuật toán để bắt đầu</h2>
+              <p>Tìm hiểu từng thuật toán bằng văn bản, file và khóa thử nghiệm.</p>
+              {invalidAlgorithm && (
+                <p role="status">
+                  Thuật toán trong liên kết không khả dụng. Hãy chọn lại bên dưới.
+                </p>
+              )}
+              <div className="algorithm-home__grid">
+                {cipherAlgorithms.map((item) => (
+                  <button
+                    type="button"
+                    className="algorithm-home__card"
+                    key={item.value}
+                    disabled={isLoading}
+                    onClick={() => changeAlgorithm(item.value)}
+                  >
+                    <strong>{item.name}</strong>
+                    <span>{item.description}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          <div hidden={showHistory || !algorithm}>
             <aside className="practice-notice" aria-label="Lưu ý trước khi nhập dữ liệu">
               <strong>Chỉ dùng dữ liệu và khóa thử nghiệm.</strong> Đây là công cụ học tập. Văn bản,
               nội dung file và khóa bạn dùng để thực hiện thao tác được gửi tới máy chủ.{" "}
@@ -281,11 +310,13 @@ export function App({
               </a>
               .
             </aside>
-            <CipherAlgorithmSelector
-              value={algorithm}
-              disabled={isLoading}
-              onChange={changeAlgorithm}
-            />
+            {algorithm && (
+              <CipherAlgorithmSelector
+                value={algorithm}
+                disabled={isLoading}
+                onChange={changeAlgorithm}
+              />
+            )}
             {[...cipherAlgorithms]
               .sort((a, b) => Number(b.value === algorithm) - Number(a.value === algorithm))
               .map(({ value: panelAlgorithm }) => (

@@ -9,7 +9,7 @@ test("all algorithms protect drafts and release the warning after reset", async 
       window.dispatchEvent(event);
       return event.defaultPrevented;
     });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   for (const algorithm of [
     "caesar",
     "vigenere",
@@ -21,6 +21,9 @@ test("all algorithms protect drafts and release the warning after reset", async 
     "rsa",
     "diffie-hellman",
   ]) {
+    if (await page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" }).isVisible()) {
+      await page.getByRole("button", { name: /Caesar/ }).click();
+    }
     await page.locator(`#algorithm-tab-${algorithm}`).click();
     await expect.poll(wouldWarn).toBe(false);
     await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
@@ -31,6 +34,7 @@ test("all algorithms protect drafts and release the warning after reset", async 
     await page.getByRole("button", { name: "Đặt lại tất cả", exact: true }).click();
     await expect.poll(wouldWarn).toBe(false);
   }
+  await page.getByRole("button", { name: /Caesar/ }).click();
   // These drafts live in RSA panels, independently of the shared key controller.
   await page.locator("#algorithm-tab-rsa").click();
   await page.getByRole("tab", { name: "Chữ ký PEM", exact: true }).click();
@@ -44,7 +48,7 @@ test("all algorithms protect drafts and release the warning after reset", async 
 test("reload warns about drafts, cancellation preserves them, and reset removes the warning", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   const input = page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true });
   await input.fill("Bản nháp chưa xuất");
   await page.getByRole("button", { name: "Lịch sử thao tác", exact: true }).click();
@@ -75,7 +79,7 @@ test("reload warns about drafts, cancellation preserves them, and reset removes 
     }),
     page.getByRole("button", { name: "Đặt lại tất cả", exact: true }).click(),
   ]);
-  await expect(input).toHaveValue("");
+  await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
   let prompted = false;
   page.on("dialog", async (unexpected) => {
     prompted = true;
@@ -83,7 +87,7 @@ test("reload warns about drafts, cancellation preserves them, and reset removes 
   });
   await page.reload();
   expect(prompted).toBe(false);
-  await expect(input).toHaveValue("");
+  await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
 });
 
 test("first paint needs no external stylesheet or theme script and respects saved theme", async ({
@@ -106,11 +110,11 @@ test("first paint needs no external stylesheet or theme script and respects save
     await route.continue();
   });
   try {
-    await page.goto("/", { waitUntil: "commit" });
+    await page.goto("/?algorithm=caesar", { waitUntil: "commit" });
     await expect(page.locator(".hero p")).toHaveText(
       "Chọn thuật toán, nhập văn bản hoặc tải file để bắt đầu.",
     );
-    await expect(page.getByRole("heading", { name: "Caesar", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
     const entry = page.locator('script[type="module"][src]');
     await expect(entry).toHaveAttribute("async", "");
     await expect(entry).toHaveAttribute("fetchpriority", "low");
@@ -144,7 +148,7 @@ test("theme uses system preference when browser storage is unavailable", async (
       throw new DOMException("Storage unavailable", "SecurityError");
     };
   });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("heading", { name: "Caesar", exact: true })).toBeVisible();
 });
@@ -163,7 +167,7 @@ test("public build serves UI and APIs without database, cookies, or API-to-SPA f
   expect((await request.get("/api/unknown")).status()).toBe(404);
   expect((await request.get("/api/history")).status()).toBe(404);
   expect((await request.get("/favicon.svg")).headers()["content-type"]).toContain("image/svg+xml");
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
   await expect(page.getByRole("button", { name: "Lịch sử thao tác", exact: true })).toBeVisible();
   for (const algorithm of ["hill", "des", "rsa", "diffie-hellman"]) {
@@ -173,7 +177,7 @@ test("public build serves UI and APIs without database, cookies, or API-to-SPA f
 });
 
 test("classical algorithms complete real requests from the built UI", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   for (const algorithm of ["caesar", "vigenere", "playfair", "affine", "columnar"]) {
     await page.locator(`#algorithm-tab-${algorithm}`).click();
     await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
@@ -197,7 +201,7 @@ test("classical algorithms complete real requests from the built UI", async ({ p
 test("file preview and download work while history retains no original contents", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "File .txt", exact: true }).click();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
     name: "public-check.txt",
@@ -232,7 +236,7 @@ test("file preview and download work while history retains no original contents"
 
 test("history expires after one hour while the history screen stays open", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await page.getByRole("button", { name: "Mã hóa", exact: true }).click();
   await expect(page.locator(".cipher-output-panel .status--success")).toBeVisible();
@@ -248,7 +252,7 @@ test("history expires after one hour while the history screen stays open", async
 });
 
 test("Hill and DES complete real known-vector operations", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Hill.*Khả dụng/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await page.getByRole("textbox", { name: "Văn bản đầu vào", exact: true }).fill("HELP");
@@ -269,7 +273,7 @@ test("Hill and DES complete real known-vector operations", async ({ page }) => {
 test("RSA signature history survives reload and supports verification without the private key", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /RSA.*Khả dụng/ }).click();
   await page.getByRole("tab", { name: "Chữ ký số nguyên", exact: true }).click();
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
@@ -309,7 +313,7 @@ test("RSA signature history survives reload and supports verification without th
 });
 
 test("Diffie–Hellman exchange works and stores only operation metadata", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Diffie–Hellman.*Khả dụng/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await page.getByRole("button", { name: "Thiết lập bí mật chung", exact: true }).click();
@@ -329,7 +333,7 @@ test("Diffie–Hellman exchange works and stores only operation metadata", async
 });
 
 test("keeps RSA keys through history and offers a compact mobile selector", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /RSA.*Khả dụng/ }).click();
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await page.getByRole("button", { name: "Tạo khóa", exact: true }).click();
@@ -353,7 +357,7 @@ test("keeps RSA keys through history and offers a compact mobile selector", asyn
 test("privacy policy opens from footer and preserves work on desktop and mobile", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   const input = page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true });
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await expect(input).toHaveValue("Hello World");
@@ -390,12 +394,12 @@ test("privacy policy opens from footer and preserves work on desktop and mobile"
     await expect(dialog).not.toBeVisible();
   }
   page.on("dialog", (dialog) => dialog.accept());
-  await page.goto("/#chinh-sach-bao-mat");
+  await page.goto("/?algorithm=caesar#chinh-sach-bao-mat");
   await expect(page.getByRole("dialog", { name: "Chính sách bảo mật", exact: true })).toBeVisible();
 });
 
 test("PEM example signs text and verifies the same content from a TXT file", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /RSA.*Khả dụng/ }).click();
   await page.getByRole("tab", { name: "Chữ ký PEM", exact: true }).click();
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
@@ -423,7 +427,7 @@ test("defers RSA code until selected and serves fingerprinted assets with immuta
   page.on("request", (request) => {
     if (request.resourceType() === "script") scripts.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await expect(page.getByRole("heading", { name: "Caesar", exact: true })).toBeVisible();
   expect(scripts.some((url) => /RsaWorkspace-.*\.js/.test(url))).toBe(false);
   const chunk = page.waitForResponse((response) =>
@@ -454,7 +458,7 @@ test("defers RSA code until selected and serves fingerprinted assets with immuta
 });
 
 test("workspace download failure preserves navigation and other drafts", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await page.route("**/assets/RsaWorkspace-*.js", (route) => route.abort("failed"));
   await page.locator("#algorithm-tab-rsa").click();
@@ -483,7 +487,7 @@ test("workspace download failure preserves navigation and other drafts", async (
 test("PEM keeps public drafts across views, rejects old keys and explains history", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.locator("#algorithm-tab-rsa").click();
   await page.getByRole("tab", { name: "Chữ ký PEM", exact: true }).click();
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
@@ -527,4 +531,32 @@ test("PEM keeps public drafts across views, rejects old keys and explains histor
   await expect(page.getByLabel("Chữ ký base64", { exact: true })).toHaveValue(signature);
   await page.getByRole("button", { name: "Kiểm tra PEM", exact: true }).click();
   await expect(page.getByText("Chữ ký hợp lệ.", { exact: true })).toBeVisible();
+});
+
+test("home requires a choice, preserves drafts and supports Back and direct links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("button", { name: /Caesar/ }).click();
+  const input = page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true });
+  await input.fill("Navigation draft");
+  await page.getByRole("link", { name: "Cipher Workbench", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+  await page.goBack();
+  await expect(input).toHaveValue("Navigation draft");
+  await page.getByRole("link", { name: "Cipher Workbench", exact: true }).click();
+  await page.getByRole("button", { name: /Caesar/ }).click();
+  await expect(input).toHaveValue("Navigation draft");
+  await input.fill("");
+  await page.goto("/?algorithm=rsa&rsaTab=pem");
+  await expect(page.getByRole("tab", { name: "Chữ ký PEM", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.goto("/?algorithm=unavailable");
+  await expect(page.getByRole("status")).toContainText("không khả dụng");
+  await expect(page).toHaveURL(/\/$/);
 });

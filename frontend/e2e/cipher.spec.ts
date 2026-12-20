@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("switches and restores the chosen color theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Chuyển sang nền tối" }).click();
@@ -18,7 +18,7 @@ test("switches and restores the chosen color theme", async ({ page }) => {
 });
 
 test("switches between available ciphers and preserves the Playfair draft", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
 
   await page.getByRole("tab", { name: /Playfair/ }).click();
   await expect(page.getByRole("textbox", { name: "Khóa Playfair" })).toBeVisible();
@@ -47,7 +47,7 @@ test("switches between available ciphers and preserves the Playfair draft", asyn
 });
 
 test("shows Affine and preserves its draft across cipher changes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("tab", { name: /Affine/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("Affine draft");
   await page.getByRole("textbox", { name: "Khóa nhân a" }).fill("5");
@@ -66,7 +66,7 @@ test("shows Affine and preserves its draft across cipher changes", async ({ page
 
 test("keeps the live Columnar workspace usable at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   const columnar = page.getByRole("tab", { name: /Hệ mã hàng/ });
   await expect(columnar).toContainText("Khả dụng");
   await columnar.click();
@@ -84,7 +84,7 @@ test("keeps Caesar-style panels and result actions visible at 320px for every ci
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
 
   for (const algorithm of ["caesar", "vigenere", "playfair", "affine", "columnar"]) {
     if (await page.getByRole("combobox", { name: "Chọn thuật toán", exact: true }).isVisible())
@@ -123,7 +123,7 @@ test("encrypts the generated example", async ({ page }) => {
   });
   page.on("pageerror", (error) => browserErrors.push(error.message));
 
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await expect(page.getByRole("link", { name: "Cipher Workbench" })).toBeVisible();
   await expect(page).toHaveTitle("Cipher Workbench | Encode and Decode");
   await expect(page.getByText("Bảng dịch chuyển")).toBeVisible();
@@ -144,7 +144,7 @@ test("encrypts the generated example", async ({ page }) => {
 });
 
 test("decrypts text", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("radio", { name: /Giải mã/ }).click();
   await page.getByRole("textbox", { name: "Nội dung đầu vào" }).fill("Khoor Zruog");
   await page.getByRole("textbox", { name: "Khóa Caesar" }).fill("3");
@@ -159,7 +159,7 @@ for (const scenario of [
   { mode: "decrypt", source: "Khoor", expected: "Hello", action: "Giải mã" },
 ] as const) {
   test(`${scenario.mode}s and downloads a text file`, async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?algorithm=caesar");
     if (scenario.mode === "decrypt") {
       await page.getByRole("radio", { name: /Giải mã/ }).click();
     }

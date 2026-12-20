@@ -1,9 +1,12 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hillApi } from "../features/hill/services/hillApi";
 import { exampleKey } from "../features/hill/test/createHillGateway";
 import { App } from "./App";
+
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
 
 afterEach(() => {
   vi.unstubAllEnvs();

@@ -43,6 +43,10 @@ stopping and retrying without discarding the cipher result.
 
 History is stored only in the current browser, expires after one hour, and does not retain private keys or original uploaded file contents. Clearing site data removes it. Staging and production use different origins and therefore separate browser histories.
 
+The home page asks you to choose an algorithm. Shared links open the selected
+algorithm and RSA tab directly. The logo returns home without clearing drafts;
+**Đặt lại tất cả** clears drafts and returns to the chooser while keeping history.
+
 Drafts, selected files, keys and results stay in memory. While any workspace has
 content, the app requests the browser's standard warning before reload or leaving
 the page. Cancel to keep working, or use **Đặt lại tất cả** to discard all drafts.

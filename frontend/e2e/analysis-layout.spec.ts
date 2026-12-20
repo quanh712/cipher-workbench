@@ -39,7 +39,7 @@ async function rowStyle(page: Page) {
 
 for (const algorithm of algorithms) {
   test(`${algorithm} has the same empty analysis as Affine`, async ({ page }, info) => {
-    await page.goto("/");
+    await page.goto("/?algorithm=caesar");
     await page.getByRole("tab", { name: /Affine/ }).click();
     await page.getByRole("tab", { name: "Phân tích", exact: true }).click();
     const emptyStyle = async () =>
@@ -91,7 +91,7 @@ for (const algorithm of algorithms) {
   test(`${algorithm} analysis matches Affine and keeps the input panel size`, async ({
     page,
   }, info) => {
-    await page.goto("/");
+    await page.goto("/?algorithm=caesar");
     if (info.project.name === "mobile") {
       await page.getByRole("button", { name: "Chuyển sang nền tối" }).click();
     }

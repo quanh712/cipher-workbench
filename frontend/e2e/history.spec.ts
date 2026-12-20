@@ -8,7 +8,7 @@ test("persists cipher metadata in this browser without a server history API", as
     if (/\/api\/(?:rsa\/|dh\/)?history(?:[/?]|$)/.test(request.url()))
       historyRequests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
   await page.getByRole("button", { name: "Mã hóa", exact: true }).click();
   await expect(page.getByText("Mã hóa thành công.", { exact: true })).toBeVisible();

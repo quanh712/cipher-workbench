@@ -1,8 +1,11 @@
+import { beforeEach as beforeWorkspaceTest } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { diffieHellmanApi } from "../features/diffieHellman/services/diffieHellmanApi";
 import { createDhPresetWireResult } from "../features/diffieHellman/test/fixtures";
 import { App } from "./App";
+
+beforeWorkspaceTest(() => window.history.replaceState(null, "", "/?algorithm=caesar"));
 
 const exchangeBody = () => createDhPresetWireResult();
 const randomBody = () => createDhPresetWireResult();
@@ -11,7 +14,11 @@ const json = (body: unknown, status = 200) =>
 const result = () => screen.queryByRole("region", { name: "Kết quả thiết lập bí mật chung" });
 const input = (name: string) => screen.getByRole("textbox", { name });
 const example = () => fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
-const openDh = () => fireEvent.click(screen.getByRole("tab", { name: /Diffie–Hellman/ }));
+const openDh = () =>
+  fireEvent.click(
+    screen.queryByRole("tab", { name: /Diffie–Hellman/ }) ??
+      screen.getByRole("button", { name: /Diffie–Hellman/ }),
+  );
 const start = (task: "exchange" | "random") =>
   fireEvent.click(
     screen.getByRole("button", {
