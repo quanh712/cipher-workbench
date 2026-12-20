@@ -27,6 +27,14 @@ hướng dẫn deploy ở trên trước khi vận hành.
 công cụ cần dùng. Không xóa hoặc gộp archive/backup vào tài liệu hiện hành.
 Ví dụ code API vẫn ở [backend/repo_docs/examples](../backend/repo_docs/examples/).
 
+## Chính sách và kiểm chứng vận hành
+
+[Chính sách bảo vệ dữ liệu cá nhân 0.4](legal/privacy-policy.vi.md) có hiệu lực
+17/12/2026; sửa đổi thông tin Render Hobby đã phát hành ở revision `4022afb`.
+Quy trình tiếp nhận đã kiểm thử bước nhận/đọc thư. Kết quả các bước khác,
+quyết định bỏ qua kiểm thử và các giới hạn xác minh được theo dõi trong hồ sơ
+vận hành riêng, không đồng nghĩa toàn bộ quy trình đã được kiểm chứng.
+
 ## Tài liệu frontend và các đợt rollout cũ
 
 - [BACKEND_CONTRACT.md](frontend/BACKEND_CONTRACT.md).

@@ -1,3 +1,4 @@
+import { useWorkspaceNavigation } from "./useWorkspaceNavigation";
 import { WorkspaceErrorBoundary } from "../shared/components/WorkspaceErrorBoundary";
 import { useBeforeUnload } from "../shared/hooks/useBeforeUnload";
 import { PrivacyPolicy } from "../shared/components/PrivacyPolicy";
@@ -94,9 +95,8 @@ export function App({
   const playfair = usePlayfairCipher();
   const affine = useAffineCipher(affineApi);
   const columnar = useColumnarCipher(columnarApi);
-  const [algorithm, setAlgorithm] = useState<CipherAlgorithm>("caesar");
+  const { algorithm, showHistory, rsaTab, navigate } = useWorkspaceNavigation();
   const [verification, setVerification] = useState<VerificationDraft | undefined>();
-  const [showHistory, setShowHistory] = useState(false);
   const hill = useHillCipher(hillApi, algorithm === "hill" && !showHistory);
   const des = useDesCipher(desGateway, algorithm === "des" && !showHistory);
   const rsa = useRsaCipher(deferredRsaApi, algorithm === "rsa" && !showHistory);
@@ -125,8 +125,11 @@ export function App({
         diffieHellman.result,
       ),
   );
-  const hillOpened = useRef(false);
-  const [opened, setOpened] = useState<CipherAlgorithm[]>(["caesar"]);
+  const hillOpened = useRef(algorithm === "hill");
+  const [opened, setOpened] = useState<CipherAlgorithm[]>([algorithm]);
+  // A shared URL can select a lazy panel after prerender hydration.
+  // Remember that visit too, so later navigation keeps its in-memory draft.
+  if (!opened.includes(algorithm)) setOpened([...opened, algorithm]);
   const [resetVersion, setResetVersion] = useState(0);
   const [reuseVersion, setReuseVersion] = useState(0);
   const cipherAlgorithms = getCipherAlgorithms();
@@ -150,8 +153,7 @@ export function App({
     setOpened(["caesar"]);
     setResetVersion((n) => n + 1);
     setVerification(undefined);
-    setShowHistory(false);
-    setAlgorithm("caesar");
+    navigate({ algorithm: "caesar", showHistory: false, rsaTab: "encrypt" });
     cipher.resetAll();
     vigenere.resetAll();
     playfair.resetAll();
@@ -179,7 +181,7 @@ export function App({
       hill.seedText(current?.inputType === "text" ? current.text : "");
       hillOpened.current = true;
     }
-    setAlgorithm(nextAlgorithm);
+    navigate({ algorithm: nextAlgorithm });
   }
 
   const workspaces: Record<CipherAlgorithm, ReactNode> = {
@@ -190,7 +192,15 @@ export function App({
     columnar: <ColumnarWorkspace cipher={columnar} />,
     hill: <HillWorkspace cipher={hill} />,
     des: <DesWorkspace cipher={des} />,
-    rsa: <RsaWorkspace key={reuseVersion} cipher={rsa} verification={verification} />,
+    rsa: (
+      <RsaWorkspace
+        key={reuseVersion}
+        cipher={rsa}
+        verification={verification}
+        activeTab={rsaTab}
+        onTabChange={(tab) => navigate({ rsaTab: tab })}
+      />
+    ),
     "diffie-hellman": <DiffieHellmanWorkspace cipher={diffieHellman} />,
   };
 
@@ -225,7 +235,7 @@ export function App({
                 type="button"
                 className={!showHistory ? "view-switch__active" : ""}
                 aria-pressed={!showHistory}
-                onClick={() => setShowHistory(false)}
+                onClick={() => navigate({ showHistory: false })}
               >
                 Công cụ
               </button>
@@ -235,7 +245,7 @@ export function App({
                 aria-pressed={showHistory}
                 onClick={() => {
                   setVerification(undefined);
-                  setShowHistory(true);
+                  navigate({ showHistory: true });
                 }}
               >
                 Lịch sử thao tác
@@ -256,8 +266,7 @@ export function App({
                     setOpened((current) =>
                       current.includes("rsa") ? current : [...current, "rsa"],
                     );
-                    setAlgorithm("rsa");
-                    setShowHistory(false);
+                    navigate({ algorithm: "rsa", showHistory: false, rsaTab: "signature" });
                   }}
                 />
               </Suspense>

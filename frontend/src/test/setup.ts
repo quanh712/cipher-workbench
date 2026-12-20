@@ -12,6 +12,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, "", "/");
   window.localStorage.removeItem("cipher-workbench-theme");
   delete document.documentElement.dataset.theme;
 });

@@ -140,3 +140,18 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:18081 npx playwright test --config playwrig
 ## Migration
 
 Both original repositories were imported without squashing their Git histories. Existing uncommitted frontend work was copied into a separate migration commit; the original application code and private runtime data were preserved. The legacy repositories now contain pointers to this monorepo. Preserve original authors and license notices. Historical deployment recipes under `frontend/` refer to older VPS setups; use the root deployment guide for this release.
+
+## Workspace links
+
+The address bar follows the selected algorithm, Tools/History view, and RSA function
+(encryption, integer signatures, or PEM signatures). Copy the current URL to share
+that screen; browser Back/Forward restores these navigation choices. For example:
+
+- `/?algorithm=vigenere`
+- `/?algorithm=rsa&rsaTab=pem`
+- `/?algorithm=caesar&view=history`
+
+History links open the recipient's own browser history. They do not transfer records.
+URLs never include input text, files, keys, or results. Reloading a workspace link
+opens that screen with fresh drafts. Unavailable algorithms fall back to Caesar.
+The privacy link `#chinh-sach-bao-mat` also works alongside these query parameters.

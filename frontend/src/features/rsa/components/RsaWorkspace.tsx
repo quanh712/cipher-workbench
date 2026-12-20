@@ -1,3 +1,4 @@
+import type { RsaTab } from "../../../app/useWorkspaceNavigation";
 import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import type { VerificationDraft } from "../../history/services/signatureHistoryApi";
@@ -429,14 +430,21 @@ function TransformPanel({ cipher, task }: { cipher: RsaCipherController; task: R
 export function RsaWorkspace({
   cipher,
   verification,
+  activeTab,
+  onTabChange,
 }: {
   cipher: RsaCipherController;
   verification?: VerificationDraft;
+  activeTab?: RsaTab;
+  onTabChange?: (tab: RsaTab) => void;
 }) {
   const { draft, key, fieldErrors } = cipher;
-  const [tab, setTab] = useState<"encrypt" | "signature" | "pem">(
-    verification ? "signature" : "encrypt",
-  );
+  const [localTab, setLocalTab] = useState<RsaTab>(verification ? "signature" : "encrypt");
+  const tab = activeTab ?? localTab;
+  const setTab = (next: RsaTab) => {
+    setLocalTab(next);
+    onTabChange?.(next);
+  };
   const signature = useRsaSignature(cipher, tab === "signature", verification);
   useBeforeUnload(Boolean(signature.message || signature.signature || signature.result));
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
