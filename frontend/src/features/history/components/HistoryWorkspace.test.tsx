@@ -36,7 +36,7 @@ it("shows local metadata and filters without any server request", async () => {
 });
 it("disables bulk deletion when browser history is empty", async () => {
   render(<HistoryWorkspace />);
-  await screen.findByText("Chưa có thao tác nào khớp bộ lọc.");
+  await screen.findByText("Chưa có lịch sử thao tác.");
   const button = screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" });
   expect(button).toBeDisabled();
   await userEvent.click(button);
@@ -47,7 +47,7 @@ it("clears browser history", async () => {
   render(<HistoryWorkspace />);
   await screen.findByText("Thành công");
   await userEvent.click(screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" }));
-  expect(await screen.findByText("Chưa có thao tác nào khớp bộ lọc.")).toBeVisible();
+  expect(await screen.findByText("Chưa có lịch sử thao tác.")).toBeVisible();
   expect(screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" })).toBeDisabled();
 });
 it("removes stale rows while the history screen remains open", async () => {
@@ -65,6 +65,7 @@ it("removes stale rows while the history screen remains open", async () => {
     await vi.advanceTimersByTimeAsync(2000);
   });
   expect(screen.queryByText("Thành công")).not.toBeInTheDocument();
+  expect(screen.getByText("Chưa có lịch sử thao tác.")).toBeVisible();
   expect(screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" })).toBeDisabled();
 });
 

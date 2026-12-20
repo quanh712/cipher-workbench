@@ -34,6 +34,6 @@ test("persists cipher metadata in this browser without a server history API", as
   await page.getByRole("button", { name: "Lịch sử thao tác", exact: true }).click();
   await expect(rows.getByText("Caesar", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Xóa toàn bộ lịch sử", exact: true }).click();
-  await expect(page.getByText("Chưa có thao tác nào khớp bộ lọc.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Chưa có lịch sử thao tác.", { exact: true })).toBeVisible();
   expect(historyRequests).toEqual([]);
 });

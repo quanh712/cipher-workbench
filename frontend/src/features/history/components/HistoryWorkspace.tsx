@@ -327,7 +327,9 @@ export function HistoryWorkspace({
           ),
       )}
       {!loading && keys.every((key) => !streams[key].error) && items.length === 0 && (
-        <p className="history__message">Chưa có thao tác nào khớp bộ lọc.</p>
+        <p className="history__message">
+          {hasHistory ? "Chưa có thao tác nào khớp bộ lọc." : "Chưa có lịch sử thao tác."}
+        </p>
       )}
 
       {items.length > 0 && (

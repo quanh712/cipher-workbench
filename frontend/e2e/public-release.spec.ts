@@ -224,7 +224,7 @@ test("file preview and download work while history retains no original contents"
   await expect(page.getByRole("list", { name: "Các thao tác gần đây" })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Xóa toàn bộ lịch sử", exact: true }).click();
-  await expect(page.getByText("Chưa có thao tác nào khớp bộ lọc.")).toBeVisible();
+  await expect(page.getByText("Chưa có lịch sử thao tác.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Xóa toàn bộ lịch sử", exact: true }),
   ).toBeDisabled();
@@ -241,7 +241,7 @@ test("history expires after one hour while the history screen stays open", async
     1,
   );
   await page.clock.fastForward(3_601_000);
-  await expect(page.getByText("Chưa có thao tác nào khớp bộ lọc.")).toBeVisible();
+  await expect(page.getByText("Chưa có lịch sử thao tác.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Xóa toàn bộ lịch sử", exact: true }),
   ).toBeDisabled();
