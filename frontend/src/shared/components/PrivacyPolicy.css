@@ -86,6 +86,12 @@
   font-size: 14px;
   line-height: 1.6;
 }
+.privacy-dialog__table--storage table {
+  table-layout: fixed;
+}
+.privacy-dialog__table--storage th:first-child {
+  width: 32%;
+}
 .privacy-dialog__table--deadlines table {
   min-width: 640px;
 }
@@ -100,6 +106,10 @@
   background: var(--surface);
 }
 @media (max-width: 480px) {
+  .privacy-dialog__table--storage th,
+  .privacy-dialog__table--storage td {
+    padding: 8px;
+  }
   .privacy-dialog__header {
     padding: 16px;
   }

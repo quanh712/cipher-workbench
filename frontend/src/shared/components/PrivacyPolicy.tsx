@@ -193,7 +193,12 @@ export function PrivacyPolicy() {
               không đồng bộ giữa các thiết bị. Ứng dụng hiện{" "}
               <strong>không có công tắc tắt lịch sử</strong>.
             </p>
-            <div className="privacy-dialog__table" role="region" tabIndex={0} aria-label="Dữ liệu">
+            <div
+              className="privacy-dialog__table privacy-dialog__table--storage"
+              role="region"
+              tabIndex={0}
+              aria-label="Dữ liệu"
+            >
               <table>
                 <thead>
                   <tr>
