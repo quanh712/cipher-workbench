@@ -1,3 +1,6 @@
+import { useLinkedMode } from "./useLinkedMode";
+import { retryableWorkspace } from "../shared/components/retryableWorkspace";
+import type { HistoryFilters } from "../features/history/components/HistoryWorkspace";
 import { useWorkspaceNavigation } from "./useWorkspaceNavigation";
 import { WorkspaceErrorBoundary } from "../shared/components/WorkspaceErrorBoundary";
 import { useBeforeUnload } from "../shared/hooks/useBeforeUnload";
@@ -9,7 +12,7 @@ import { deferredDesApi, deferredRsaApi } from "./deferredGateways";
 import { useDesCipher } from "../features/des/hooks/useDesCipher";
 import { useRsaCipher } from "../features/rsa/hooks/useRsaCipher";
 import { createDesDemoGateway } from "../features/des/demo/createDesDemoGateway";
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAffineCipher } from "../features/affine/hooks/useAffineCipher";
 import { affineApi } from "../features/affine/services/affineApi";
 import { CaesarWorkspace } from "../features/caesar/components/CaesarWorkspace";
@@ -28,50 +31,41 @@ import { WorkbenchBackground } from "../shared/components/WorkbenchBackground";
 import { getCipherAlgorithms } from "../shared/config/cipherAlgorithms";
 import type { CipherAlgorithm } from "../shared/types/cipher";
 
-const DiffieHellmanWorkspace = lazy(() =>
-  import("../features/diffieHellman/components/DiffieHellmanWorkspace").then((module) => ({
-    default: module.DiffieHellmanWorkspace,
-  })),
+const DiffieHellmanWorkspace = retryableWorkspace(
+  () => import("../features/diffieHellman/components/DiffieHellmanWorkspace"),
+  "DiffieHellmanWorkspace",
 );
-const DesWorkspace = lazy(() =>
-  import("../features/des/components/DesWorkspace").then((module) => ({
-    default: module.DesWorkspace,
-  })),
+const DesWorkspace = retryableWorkspace(
+  () => import("../features/des/components/DesWorkspace"),
+  "DesWorkspace",
 );
-const AffineWorkspace = lazy(() =>
-  import("../features/affine/components/AffineWorkspace").then((module) => ({
-    default: module.AffineWorkspace,
-  })),
+const AffineWorkspace = retryableWorkspace(
+  () => import("../features/affine/components/AffineWorkspace"),
+  "AffineWorkspace",
 );
-const ColumnarWorkspace = lazy(() =>
-  import("../features/columnar/components/ColumnarWorkspace").then((module) => ({
-    default: module.ColumnarWorkspace,
-  })),
+const ColumnarWorkspace = retryableWorkspace(
+  () => import("../features/columnar/components/ColumnarWorkspace"),
+  "ColumnarWorkspace",
 );
-const HillWorkspace = lazy(() =>
-  import("../features/hill/components/HillWorkspace").then((module) => ({
-    default: module.HillWorkspace,
-  })),
+const HillWorkspace = retryableWorkspace(
+  () => import("../features/hill/components/HillWorkspace"),
+  "HillWorkspace",
 );
-const PlayfairWorkspace = lazy(() =>
-  import("../features/playfair/components/PlayfairWorkspace").then((module) => ({
-    default: module.PlayfairWorkspace,
-  })),
+const PlayfairWorkspace = retryableWorkspace(
+  () => import("../features/playfair/components/PlayfairWorkspace"),
+  "PlayfairWorkspace",
 );
-const VigenereWorkspace = lazy(() =>
-  import("../features/vigenere/components/VigenereWorkspace").then((module) => ({
-    default: module.VigenereWorkspace,
-  })),
+const VigenereWorkspace = retryableWorkspace(
+  () => import("../features/vigenere/components/VigenereWorkspace"),
+  "VigenereWorkspace",
 );
-const RsaWorkspace = lazy(() =>
-  import("../features/rsa/components/RsaWorkspace").then((module) => ({
-    default: module.RsaWorkspace,
-  })),
+const RsaWorkspace = retryableWorkspace(
+  () => import("../features/rsa/components/RsaWorkspace"),
+  "RsaWorkspace",
 );
-const HistoryWorkspace = lazy(() =>
-  import("../features/history/components/HistoryWorkspace").then((module) => ({
-    default: module.HistoryWorkspace,
-  })),
+const HistoryWorkspace = retryableWorkspace(
+  () => import("../features/history/components/HistoryWorkspace"),
+  "HistoryWorkspace",
 );
 
 const desGateway =
@@ -90,16 +84,82 @@ export function App({
     window.addEventListener("browser-history-change", update);
     return () => window.removeEventListener("browser-history-change", update);
   }, []);
-  const cipher = useCaesarCipher();
-  const vigenere = useVigenereCipher();
-  const playfair = usePlayfairCipher();
-  const affine = useAffineCipher(affineApi);
-  const columnar = useColumnarCipher(columnarApi);
-  const { algorithm, showHistory, rsaTab, invalidAlgorithm, navigate } = useWorkspaceNavigation();
+  const { algorithm, showHistory, rsaTab, mode, rsaTextMode, invalidAlgorithm, navigate } =
+    useWorkspaceNavigation();
+  const modeNavigation = (next: typeof mode) => navigate({ mode: next });
+  const cipher = useLinkedMode(
+    useCaesarCipher(),
+    algorithm === "caesar",
+    mode,
+    modeNavigation,
+    false,
+  );
+  const vigenere = useLinkedMode(
+    useVigenereCipher(),
+    algorithm === "vigenere",
+    mode,
+    modeNavigation,
+    false,
+  );
+  const playfair = useLinkedMode(
+    usePlayfairCipher(),
+    algorithm === "playfair",
+    mode,
+    modeNavigation,
+  );
+  const affine = useLinkedMode(
+    useAffineCipher(affineApi),
+    algorithm === "affine",
+    mode,
+    modeNavigation,
+  );
+  const columnar = useLinkedMode(
+    useColumnarCipher(columnarApi),
+    algorithm === "columnar",
+    mode,
+    modeNavigation,
+  );
+  const [historyFilters, setHistoryFilters] = useState<HistoryFilters>({
+    cipher: "",
+    operation: "",
+  });
   const [verification, setVerification] = useState<VerificationDraft | undefined>();
-  const hill = useHillCipher(hillApi, algorithm === "hill" && !showHistory);
-  const des = useDesCipher(desGateway, algorithm === "des" && !showHistory);
-  const rsa = useRsaCipher(deferredRsaApi, algorithm === "rsa" && !showHistory);
+  const hill = useLinkedMode(
+    useHillCipher(hillApi, algorithm === "hill" && !showHistory),
+    algorithm === "hill",
+    mode,
+    modeNavigation,
+  );
+  const des = useLinkedMode(
+    useDesCipher(desGateway, algorithm === "des" && !showHistory),
+    algorithm === "des",
+    mode,
+    modeNavigation,
+  );
+  const rsaController = useRsaCipher(deferredRsaApi, algorithm === "rsa" && !showHistory);
+  useEffect(() => {
+    if (algorithm === "rsa") {
+      if (rsaController.modes.number !== mode) rsaController.setMode("number", mode);
+      if (rsaController.modes.text !== rsaTextMode) rsaController.setMode("text", rsaTextMode);
+    }
+    // URL changes restore navigation; the controller methods are render-local.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [algorithm, mode, rsaTextMode]);
+  const rsa = {
+    ...rsaController,
+    setMode(task: "number" | "text", next: typeof mode) {
+      rsaController.setMode(task, next);
+      navigate(task === "number" ? { mode: next } : { rsaTextMode: next });
+    },
+    resetAll() {
+      rsaController.resetAll();
+      navigate({ mode: "encrypt", rsaTextMode: "encrypt" });
+    },
+    loadExample() {
+      rsaController.loadExample();
+      navigate({ mode: "encrypt", rsaTextMode: "encrypt" });
+    },
+  };
   const diffieHellman = useDiffieHellman(
     import.meta.env.VITE_ENABLE_DIFFIE_HELLMAN === "true" ? diffieHellmanGateway : null,
     algorithm === "diffie-hellman" && !showHistory,
@@ -153,17 +213,23 @@ export function App({
     setOpened([]);
     setResetVersion((n) => n + 1);
     setVerification(undefined);
-    navigate({ algorithm: null, showHistory: false, rsaTab: "encrypt" });
-    cipher.resetAll();
-    vigenere.resetAll();
-    playfair.resetAll();
-    affine.resetAll();
-    columnar.resetAll();
-    hill.resetAll();
-    des.resetAll();
-    rsa.resetAll();
+    cipher.resetDraft();
+    vigenere.resetDraft();
+    playfair.resetDraft();
+    affine.resetDraft();
+    columnar.resetDraft();
+    hill.resetDraft();
+    des.resetDraft();
+    rsaController.resetAll();
     diffieHellman.resetAll();
     hillOpened.current = false;
+    navigate({
+      algorithm: null,
+      showHistory: false,
+      rsaTab: "encrypt",
+      mode: "encrypt",
+      rsaTextMode: "encrypt",
+    });
   }
 
   function changeAlgorithm(nextAlgorithm: CipherAlgorithm) {
@@ -181,7 +247,14 @@ export function App({
       hill.seedText(current?.inputType === "text" ? current.text : "");
       hillOpened.current = true;
     }
-    navigate({ algorithm: nextAlgorithm });
+    const drafts = { caesar: cipher, vigenere, playfair, affine, columnar, hill, des };
+    const nextMode =
+      nextAlgorithm === "rsa"
+        ? rsa.modes.number
+        : nextAlgorithm === "diffie-hellman"
+          ? "encrypt"
+          : drafts[nextAlgorithm].mode;
+    navigate({ algorithm: nextAlgorithm, mode: nextMode, rsaTextMode: rsa.modes.text });
   }
 
   const workspaces: Record<CipherAlgorithm, ReactNode> = {
@@ -210,7 +283,15 @@ export function App({
       <AppHeader
         disabled={isLoading}
         onReset={resetWorkspace}
-        onHome={() => navigate({ algorithm: null, showHistory: false, rsaTab: "encrypt" })}
+        onHome={() =>
+          navigate({
+            algorithm: null,
+            showHistory: false,
+            rsaTab: "encrypt",
+            mode: "encrypt",
+            rsaTextMode: "encrypt",
+          })
+        }
       />
       <main className="page">
         <header className="hero">
@@ -260,6 +341,8 @@ export function App({
             <WorkspaceErrorBoundary>
               <Suspense fallback={<p role="status">Đang tải lịch sử…</p>}>
                 <HistoryWorkspace
+                  initialFilters={historyFilters}
+                  onFiltersChange={setHistoryFilters}
                   onReuse={(draft) => {
                     rsa.setKeySource("manual");
                     rsa.setManualKey("n", draft.n);
@@ -270,7 +353,13 @@ export function App({
                     setOpened((current) =>
                       current.includes("rsa") ? current : [...current, "rsa"],
                     );
-                    navigate({ algorithm: "rsa", showHistory: false, rsaTab: "signature" });
+                    navigate({
+                      algorithm: "rsa",
+                      showHistory: false,
+                      rsaTab: "signature",
+                      mode: rsa.modes.number,
+                      rsaTextMode: rsa.modes.text,
+                    });
                   }}
                 />
               </Suspense>

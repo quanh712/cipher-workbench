@@ -472,16 +472,15 @@ test("workspace download failure preserves navigation and other drafts", async (
   await expect(page.locator("#algorithm-panel-caesar pre.output")).toHaveText("Khoor Zruog");
   await page.unroute("**/assets/RsaWorkspace-*.js");
   await page.locator("#algorithm-tab-rsa").click();
-  page.once("dialog", (dialog) => dialog.accept());
-  // The prerendered heading is visible before the async entry attaches handlers.
-  // Wait for the actual reload; the URL restores RSA after async hydration.
-  await Promise.all([
-    page.waitForEvent("load"),
-    page.getByRole("button", { name: "Tải lại trang", exact: true }).click(),
-  ]);
+  await page.getByRole("button", { name: "Thử mở lại", exact: true }).click();
   await expect(page).toHaveURL(/\?algorithm=rsa$/);
   await expect(page.locator("#algorithm-tab-rsa")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "RSA từng bước", exact: true })).toBeVisible();
+  await page.locator("#algorithm-tab-caesar").click();
+  await expect(page.getByRole("textbox", { name: "Nội dung đầu vào", exact: true })).toHaveValue(
+    "Hello World",
+  );
+  await expect(page.locator("#algorithm-panel-caesar pre.output")).toHaveText("Khoor Zruog");
 });
 
 test("PEM keeps public drafts across views, rejects old keys and explains history", async ({

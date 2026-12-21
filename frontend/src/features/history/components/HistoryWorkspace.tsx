@@ -39,7 +39,7 @@ function timeLabel(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString("vi-VN");
 }
 
-type Operation = "" | HistoryOperation | "sign" | "verify";
+export type Operation = "" | HistoryOperation | "sign" | "verify";
 const operationLabels = {
   encrypt: "Mã hóa",
   decrypt: "Giải mã",
@@ -60,11 +60,22 @@ type Row = (HistoryItem | SignatureHistoryItem) & { origin: "common" | "private"
 type Stream = { items: Row[]; cursor: string | null; error: string | null; loading: boolean };
 const emptyStream: Stream = { items: [], cursor: null, error: null, loading: true };
 
+export interface HistoryFilters {
+  cipher: CipherAlgorithm | "";
+  operation: Operation;
+}
+
 export function HistoryWorkspace({
   onReuse,
-}: { onReuse?: (draft: VerificationDraft) => void } = {}) {
-  const [cipher, setCipher] = useState<CipherAlgorithm | "">("");
-  const [operation, setOperation] = useState<Operation>("");
+  initialFilters,
+  onFiltersChange,
+}: {
+  onReuse?: (draft: VerificationDraft) => void;
+  initialFilters?: HistoryFilters;
+  onFiltersChange?: (filters: HistoryFilters) => void;
+} = {}) {
+  const [cipher, setCipher] = useState<CipherAlgorithm | "">(initialFilters?.cipher ?? "");
+  const [operation, setOperation] = useState<Operation>(initialFilters?.operation ?? "");
   const [streams, setStreams] = useState<Record<string, Stream>>({
     common: emptyStream,
     dh: emptyStream,
@@ -269,8 +280,12 @@ export function HistoryWorkspace({
             onChange={(event) => {
               const nextCipher = event.target.value as CipherAlgorithm | "";
               setCipher(nextCipher);
-              if (operation && !operationsFor(nextCipher, includeDh).includes(operation))
-                setOperation("");
+              const nextOperation =
+                operation && !operationsFor(nextCipher, includeDh).includes(operation)
+                  ? ""
+                  : operation;
+              setOperation(nextOperation);
+              onFiltersChange?.({ cipher: nextCipher, operation: nextOperation });
             }}
           >
             <option value="">Tất cả</option>
@@ -285,7 +300,11 @@ export function HistoryWorkspace({
           Thao tác
           <select
             value={operation}
-            onChange={(event) => setOperation(event.target.value as Operation)}
+            onChange={(event) => {
+              const nextOperation = event.target.value as Operation;
+              setOperation(nextOperation);
+              onFiltersChange?.({ cipher, operation: nextOperation });
+            }}
           >
             <option value="">Tất cả</option>
             {operations.map((value) => (

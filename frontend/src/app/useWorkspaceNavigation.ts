@@ -1,12 +1,14 @@
 import { useState, useSyncExternalStore } from "react";
 import { getCipherAlgorithms } from "../shared/config/cipherAlgorithms";
-import type { CipherAlgorithm } from "../shared/types/cipher";
+import type { CipherMode, CipherAlgorithm } from "../shared/types/cipher";
 
 export type RsaTab = "encrypt" | "signature" | "pem";
 interface WorkspaceLocation {
   algorithm: CipherAlgorithm | null;
   showHistory: boolean;
   rsaTab: RsaTab;
+  mode: CipherMode;
+  rsaTextMode: CipherMode;
 }
 
 function readLocation(search: string): WorkspaceLocation {
@@ -15,6 +17,8 @@ function readLocation(search: string): WorkspaceLocation {
   const tab = params.get("rsaTab");
   return {
     algorithm: algorithm?.value ?? null,
+    mode: params.get("mode") === "decrypt" ? "decrypt" : "encrypt",
+    rsaTextMode: params.get("rsaTextMode") === "decrypt" ? "decrypt" : "encrypt",
     showHistory: params.get("view") === "history",
     rsaTab: tab === "signature" || tab === "pem" ? tab : "encrypt",
   };
@@ -26,6 +30,8 @@ function subscribe(restore: () => void) {
     if (url.searchParams.has("algorithm") && !readLocation(url.search).algorithm) {
       url.searchParams.delete("algorithm");
       url.searchParams.delete("rsaTab");
+      url.searchParams.delete("mode");
+      url.searchParams.delete("rsaTextMode");
       window.history.replaceState(window.history.state, "", url);
     }
     restore();
@@ -64,6 +70,12 @@ export function useWorkspaceNavigation() {
     if (next.algorithm === "rsa" && next.rsaTab !== "encrypt")
       url.searchParams.set("rsaTab", next.rsaTab);
     else url.searchParams.delete("rsaTab");
+    if (next.algorithm && next.algorithm !== "diffie-hellman" && next.mode === "decrypt")
+      url.searchParams.set("mode", "decrypt");
+    else url.searchParams.delete("mode");
+    if (next.algorithm === "rsa" && next.rsaTextMode === "decrypt")
+      url.searchParams.set("rsaTextMode", "decrypt");
+    else url.searchParams.delete("rsaTextMode");
     if (url.href !== window.location.href) window.history.pushState(null, "", url);
     window.dispatchEvent(new Event("workspace-navigation"));
   }

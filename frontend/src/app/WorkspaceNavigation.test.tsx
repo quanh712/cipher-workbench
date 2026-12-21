@@ -157,3 +157,85 @@ it("starts the mobile selector with a placeholder and opens the chosen tool belo
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 });
+
+it("keeps both history filters when returning from tools", async () => {
+  window.history.replaceState(null, "", "/?algorithm=caesar&view=history");
+  render(<App />);
+  const cipher = await screen.findByRole("combobox", { name: "Thuật toán" });
+  fireEvent.change(cipher, { target: { value: "caesar" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Thao tác" }), {
+    target: { value: "decrypt" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Công cụ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lịch sử thao tác" }));
+  expect(await screen.findByRole("combobox", { name: "Thuật toán" })).toHaveValue("caesar");
+  expect(screen.getByRole("combobox", { name: "Thao tác" })).toHaveValue("decrypt");
+});
+
+it.each(["caesar", "vigenere", "playfair", "affine", "columnar", "hill", "des"])(
+  "opens the decrypt mode from a shared %s link without restoring inputs",
+  async (algorithm) => {
+    vi.stubEnv("VITE_ENABLE_DES", "true");
+    vi.stubEnv("VITE_ENABLE_HILL", "true");
+    window.history.replaceState(null, "", `/?algorithm=${algorithm}&mode=decrypt`);
+    render(<App />);
+    expect(await screen.findByRole("radio", { name: /Giải mã/ })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(
+      screen.getByRole("textbox", {
+        name:
+          algorithm === "des"
+            ? "Nội dung đầu vào DES"
+            : algorithm === "hill"
+              ? "Văn bản đầu vào"
+              : "Nội dung đầu vào",
+      }),
+    ).toHaveValue("");
+  },
+);
+
+it("keeps modes in Back/Forward, retains drafts, and leaves private fields out of URLs", async () => {
+  window.history.replaceState(null, "", "/?algorithm=caesar");
+  render(<App />);
+  fireEvent.input(screen.getByRole("textbox", { name: "Nội dung đầu vào" }), {
+    target: { value: "PRIVATE_DRAFT" },
+  });
+  fireEvent.click(screen.getByRole("radio", { name: /Giải mã/ }));
+  expect(window.location.search).toBe("?algorithm=caesar&mode=decrypt");
+  await act(async () => window.history.back());
+  await waitFor(() =>
+    expect(screen.getByRole("radio", { name: /Mã hóa/ })).toHaveAttribute("aria-checked", "true"),
+  );
+  await act(async () => window.history.forward());
+  await waitFor(() =>
+    expect(screen.getByRole("radio", { name: /Giải mã/ })).toHaveAttribute("aria-checked", "true"),
+  );
+  fireEvent.click(screen.getByRole("tab", { name: /Vigenère/ }));
+  expect(window.location.search).toBe("?algorithm=vigenere");
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
+  expect(window.location.search).toBe("?algorithm=caesar&mode=decrypt");
+  expect(screen.getByRole("textbox", { name: "Nội dung đầu vào" })).toHaveValue("PRIVATE_DRAFT");
+  expect(window.location.href).not.toContain("PRIVATE_DRAFT");
+});
+
+it("clears decrypt navigation when a sample resets its mode", async () => {
+  window.history.replaceState(null, "", "/?algorithm=playfair&mode=decrypt");
+  render(<App />);
+  await screen.findByRole("radio", { name: /Giải mã/ });
+  fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
+  expect(screen.getByRole("radio", { name: /Mã hóa/ })).toHaveAttribute("aria-checked", "true");
+  expect(window.location.search).toBe("?algorithm=playfair");
+});
+
+it("opens the two RSA decrypt selections independently from a link", async () => {
+  vi.stubEnv("VITE_ENABLE_RSA", "true");
+  window.history.replaceState(null, "", "/?algorithm=rsa&mode=decrypt&rsaTextMode=decrypt");
+  render(<App />);
+  const modes = await screen.findAllByRole("radio", { name: /Giải mã/ });
+  await waitFor(() => {
+    expect(modes).toHaveLength(2);
+    modes.forEach((mode) => expect(mode).toHaveAttribute("aria-checked", "true"));
+  });
+});
