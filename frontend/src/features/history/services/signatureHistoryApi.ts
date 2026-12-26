@@ -34,7 +34,9 @@ export async function getSignatureDetail(
   signal?: AbortSignal,
 ): Promise<SignatureHistoryDetail> {
   signal?.throwIfAborted();
-  const row = readBrowserHistory().find((row) => row.id === id && "payload" in row);
+  const row = readBrowserHistory().find(
+    (row) => row.id === id && (row.operation === "sign" || row.operation === "verify"),
+  );
   if (!row) throw new HistoryApiError("Bản ghi đã hết hạn hoặc bị xóa trên trình duyệt này.", 404);
   return row as SignatureHistoryDetail;
 }

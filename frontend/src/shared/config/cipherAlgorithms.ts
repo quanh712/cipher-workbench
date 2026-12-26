@@ -83,3 +83,8 @@ export const getCipherAlgorithms = () =>
         ? { ...algorithm, status: "Khả dụng", available: true }
         : algorithm,
     );
+
+// A disabled feature can still have valid history from a previous build.
+export function isCipherAlgorithm(value: unknown): value is CipherAlgorithm {
+  return allCipherAlgorithms.some((algorithm) => algorithm.value === value);
+}

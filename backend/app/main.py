@@ -14,6 +14,7 @@ from app import config
 from app.api.frontend import register_frontend
 from app.api.history_profile import HistoryProfileMiddleware
 from app.api.history_recorder import OperationHistoryRecorder
+from app.api.public_errors import PublicErrorBoundary
 from app.api.public_guard import PublicResourceGuard
 from app.api.request_size_guard import MultipartCompletionGuard, RequestSizeGuard
 from app.api.routes_additional_file import playfair_file_router, vigenere_file_router
@@ -89,6 +90,7 @@ if not PUBLIC_MODE:
     app.add_middleware(HistoryProfileMiddleware)
 else:
     app.add_middleware(PublicResourceGuard)
+    app.add_middleware(PublicErrorBoundary)
 cors_origins = config.cors_allow_origins()
 if cors_origins:
     # Outermost, so guard rejections such as 413 still carry CORS headers.

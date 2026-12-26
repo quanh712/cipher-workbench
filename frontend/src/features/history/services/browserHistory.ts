@@ -1,3 +1,5 @@
+import { isCipherAlgorithm } from "../../../shared/config/cipherAlgorithms";
+import { dhHistoryOperations } from "./historyOperations";
 import type { HistoryItem } from "./historyApi";
 import type { SignatureHistoryDetail } from "./signatureHistoryApi";
 
@@ -30,39 +32,77 @@ function boundedHistory(rows: BrowserHistoryRow[]) {
   }
   return { rows: bounded, serialized: `[${encoded.join(",")}]` };
 }
-function write(rows: BrowserHistoryRow[]) {
+function write(rows: BrowserHistoryRow[], notify = true) {
   try {
     localStorage.setItem(HISTORY_KEY, boundedHistory(rows).serialized);
     storageWarning = "";
-    window.dispatchEvent(new Event("browser-history-change"));
+    if (notify) window.dispatchEvent(new Event("browser-history-change"));
     return true;
   } catch {
     storageWarning =
       "Trình duyệt không cho lưu lịch sử hoặc bộ nhớ đã đầy. Kết quả hiện tại vẫn dùng được.";
-    window.dispatchEvent(new Event("browser-history-change"));
+    if (notify) window.dispatchEvent(new Event("browser-history-change"));
     return false;
   }
 }
+function count(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+// Storage is shared with older builds and other tabs. Validate before rendering
+// or exposing a record for signature reuse.
+function isHistoryRow(value: unknown): value is BrowserHistoryRow {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  if (
+    !count(row.id) ||
+    typeof row.createdAt !== "string" ||
+    !isCipherAlgorithm(row.cipher) ||
+    typeof row.succeeded !== "boolean" ||
+    (row.source !== "text" && row.source !== "file") ||
+    (row.responseMode !== null && row.responseMode !== "content" && row.responseMode !== "file") ||
+    (row.inputLength !== null && !count(row.inputLength)) ||
+    (row.outputLength !== null && !count(row.outputLength)) ||
+    !count(row.httpStatus) ||
+    !count(row.durationMs)
+  )
+    return false;
+  if (row.operation === "sign" || row.operation === "verify")
+    return (
+      row.cipher === "rsa" &&
+      typeof row.processingState === "string" &&
+      (row.valid === null || typeof row.valid === "boolean") &&
+      !!row.payload &&
+      typeof row.payload === "object" &&
+      !Array.isArray(row.payload)
+    );
+  return (
+    row.operation === null ||
+    row.operation === "encrypt" ||
+    row.operation === "decrypt" ||
+    (row.cipher === "diffie-hellman" &&
+      typeof row.operation === "string" &&
+      Object.hasOwn(dhHistoryOperations, row.operation))
+  );
+}
+
 export function readBrowserHistory(): BrowserHistoryRow[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     const value: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(value)) return [];
+    const now = Date.now();
+    const seen = new Set<number>();
     const { rows } = boundedHistory(
-      value
-        .filter(
-          (row): row is BrowserHistoryRow =>
-            row &&
-            typeof row === "object" &&
-            Number.isSafeInteger(row.id) &&
-            typeof row.createdAt === "string" &&
-            !historyExpired(row) &&
-            typeof row.cipher === "string" &&
-            typeof row.succeeded === "boolean",
-        )
-        .slice(0, MAX_ITEMS),
+      value.filter((row): row is BrowserHistoryRow => {
+        if (!isHistoryRow(row) || seen.has(row.id) || historyExpired(row, now)) return false;
+        seen.add(row.id);
+        return true;
+      }),
     );
-    if (rows.length !== value.length) write(rows);
+    // Pruning is already part of the current read. A synchronous change event
+    // would recursively retry a failed write while storage is read-only.
+    if (rows.length !== value.length) write(rows, false);
     return rows;
   } catch {
     storageWarning = "Không đọc được lịch sử trên trình duyệt này.";

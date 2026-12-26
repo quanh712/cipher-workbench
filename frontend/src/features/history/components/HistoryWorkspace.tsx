@@ -1,33 +1,21 @@
 import {
   deleteBrowserHistory,
   getHistoryStorageWarning,
-  historyExpired,
+  HISTORY_KEY,
+  HISTORY_TTL,
   readBrowserHistory,
 } from "../services/browserHistory";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { getCipherAlgorithms } from "../../../shared/config/cipherAlgorithms";
 import type { CipherAlgorithm } from "../../../shared/types/cipher";
 import {
-  getHistory,
-  getDhHistory,
   type HistoryItem,
-  HistoryApiError,
   dhHistoryOperations,
   type HistoryOperation,
 } from "../services/historyApi";
 
-import {
-  getSignatureHistory,
-  type SignatureHistoryItem,
-  type VerificationDraft,
-} from "../services/signatureHistoryApi";
+import { type VerificationDraft } from "../services/signatureHistoryApi";
 import { SignatureHistoryDialog } from "./SignatureHistoryDialog";
-
-function errorMessage(error: unknown): string {
-  return error instanceof HistoryApiError
-    ? error.message
-    : "Không thể tải lịch sử. Vui lòng thử lại.";
-}
 
 function lengthLabel(value: number | null, source: HistoryItem["source"]): string {
   if (value === null) return "—";
@@ -56,10 +44,6 @@ function operationsFor(cipher: CipherAlgorithm | "", includeDh: boolean) {
   });
 }
 
-type Row = (HistoryItem | SignatureHistoryItem) & { origin: "common" | "private" | "dh" };
-type Stream = { items: Row[]; cursor: string | null; error: string | null; loading: boolean };
-const emptyStream: Stream = { items: [], cursor: null, error: null, loading: true };
-
 export interface HistoryFilters {
   cipher: CipherAlgorithm | "";
   operation: Operation;
@@ -76,160 +60,57 @@ export function HistoryWorkspace({
 } = {}) {
   const [cipher, setCipher] = useState<CipherAlgorithm | "">(initialFilters?.cipher ?? "");
   const [operation, setOperation] = useState<Operation>(initialFilters?.operation ?? "");
-  const [streams, setStreams] = useState<Record<string, Stream>>({
-    common: emptyStream,
-    dh: emptyStream,
-    sign: emptyStream,
-    verify: emptyStream,
-  });
-  const [clock, setClock] = useState(Date.now());
-  const [hasHistory, setHasHistory] = useState(() => readBrowserHistory().length > 0);
-  useEffect(() => {
-    const updateHistory = () => setHasHistory(readBrowserHistory().length > 0);
-    const timer = window.setInterval(() => {
-      setClock(Date.now());
-      updateHistory();
-    }, 1000);
-    window.addEventListener("browser-history-change", updateHistory);
-    window.addEventListener("storage", updateHistory);
+  // All operations share one bounded local store. Filter and paginate a single
+  // snapshot so a delete, expiry or new operation updates every view together.
+  const [rows, setRows] = useState(readBrowserHistory);
+  const [limit, setLimit] = useState(20);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [deleteMessage, setDeleteMessage] = useState("");
+  const hasHistory = rows.length > 0;
+
+  function refresh() {
+    const next = readBrowserHistory();
+    setRows(next);
+    setSelected((id) =>
+      next.some((row) => row.id === id && (row.operation === "sign" || row.operation === "verify"))
+        ? id
+        : null,
+    );
+  }
+  useLayoutEffect(() => {
+    const storageChanged = (event: StorageEvent) => {
+      if (event.key === null || event.key === HISTORY_KEY) refresh();
+    };
+    window.addEventListener("browser-history-change", refresh);
+    window.addEventListener("storage", storageChanged);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("browser-history-change", updateHistory);
-      window.removeEventListener("storage", updateHistory);
+      window.removeEventListener("browser-history-change", refresh);
+      window.removeEventListener("storage", storageChanged);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, []);
-  const [deleteMessage, setDeleteMessage] = useState("");
-  const [retry, setRetry] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const controllers = useRef<AbortController[]>([]);
+  useEffect(() => {
+    if (!rows.length) return;
+    const expiry = Math.min(...rows.map((row) => Date.parse(row.createdAt))) + HISTORY_TTL;
+    const timer = window.setTimeout(refresh, Math.max(0, expiry - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [rows]);
   const cipherAlgorithms = getCipherAlgorithms();
   const includeDh = cipherAlgorithms.some(({ value }) => value === "diffie-hellman");
   const operations = operationsFor(cipher, includeDh);
-  const dhOperation = operation in dhHistoryOperations;
-  const dhEnabled =
-    cipherAlgorithms.some(({ value }) => value === "diffie-hellman") &&
-    (!cipher || cipher === "diffie-hellman") &&
-    operation !== "sign" &&
-    operation !== "verify";
-  const commonEnabled =
-    cipher !== "diffie-hellman" && !dhOperation && operation !== "sign" && operation !== "verify";
-  const signatureEnabled =
-    (!cipher || cipher === "rsa") &&
-    (operation === "" || operation === "sign" || operation === "verify");
-  const keys = [
-    ...(commonEnabled ? ["common"] : []),
-    ...(dhEnabled ? ["dh"] : []),
-    ...(signatureEnabled
-      ? operation === "sign"
-        ? ["sign"]
-        : operation === "verify"
-          ? ["verify"]
-          : ["sign", "verify"]
-      : []),
-  ];
-  async function load(key: string, cursor?: string, signal?: AbortSignal) {
-    setStreams((current) => ({
-      ...current,
-      [key]: { ...current[key], loading: true, error: null },
-    }));
-    try {
-      const page =
-        key === "common" || key === "dh"
-          ? await (key === "dh" ? getDhHistory : getHistory)(
-              {
-                cipher: key === "dh" ? "diffie-hellman" : cipher || undefined,
-                operation:
-                  operation && operation !== "sign" && operation !== "verify"
-                    ? operation
-                    : undefined,
-                ...(cursor ? { cursor } : {}),
-              },
-              signal,
-            )
-          : await getSignatureHistory(key as "sign" | "verify", cursor, signal);
-      if (signal?.aborted) return;
-      setStreams((current) => {
-        const previous = cursor ? current[key].items : [];
-        const ids = new Set(previous.map((item) => item.id));
-        const incoming = page.items
-          .filter((item) => !ids.has(item.id))
-          .map((item) => ({
-            ...item,
-            origin:
-              key === "common"
-                ? ("common" as const)
-                : key === "dh"
-                  ? ("dh" as const)
-                  : ("private" as const),
-          }));
-        return {
-          ...current,
-          [key]: {
-            items: [...previous, ...incoming],
-            cursor: page.nextCursor,
-            error: null,
-            loading: false,
-          },
-        };
-      });
-    } catch (error) {
-      if (!signal?.aborted)
-        setStreams((current) => ({
-          ...current,
-          [key]: {
-            ...current[key],
-            error: error instanceof Error ? error.message : errorMessage(error),
-            loading: false,
-            ...(error instanceof HistoryApiError && error.status === 404
-              ? { items: [], cursor: null }
-              : {}),
-          },
-        }));
-    }
-  }
-  useEffect(() => {
-    const controller = new AbortController();
-    controllers.current.forEach((value) => value.abort());
-    controllers.current = [controller];
-    queueMicrotask(() => {
-      if (controller.signal.aborted) return;
-      setStreams({ common: emptyStream, dh: emptyStream, sign: emptyStream, verify: emptyStream });
-      keys.forEach((key) => void load(key, undefined, controller.signal));
-    });
-    return () => controllers.current.forEach((value) => value.abort());
-    // Each filter change starts a fresh snapshot of all relevant sources.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cipher, operation, retry]);
-  const loading = keys.some((key) => streams[key].loading);
-  // Hold rows below the oldest loaded row of an unfinished stream. This avoids
-  // showing older records before newer records still waiting on another cursor.
-  const boundary = Math.max(
-    ...keys
-      .filter((key) => !streams[key].error && streams[key].cursor && streams[key].items.length)
-      .map((key) => Date.parse(streams[key].items.at(-1)!.createdAt)),
-    -Infinity,
-  );
-  const items = keys
-    .flatMap((key) =>
-      streams[key].items.filter(
-        (item) => key !== "common" || !dhEnabled || item.cipher !== "diffie-hellman",
-      ),
+  const filtered = rows
+    .filter(
+      (row) =>
+        (includeDh || row.cipher !== "diffie-hellman") &&
+        (!cipher || row.cipher === cipher) &&
+        (!operation || row.operation === operation),
     )
-    .filter((item) => !historyExpired(item, clock) && Date.parse(item.createdAt) >= boundary)
-    .sort(
-      (a, b) =>
-        Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
-        b.id - a.id ||
-        a.origin.localeCompare(b.origin),
-    );
-  const hasMore = keys.some((key) => streams[key].cursor);
-  function loadMore() {
-    const controller = new AbortController();
-    controllers.current.push(controller);
-    keys
-      .filter((key) => streams[key].cursor && !streams[key].loading)
-      .forEach((key) => void load(key, streams[key].cursor!, controller.signal));
-  }
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id);
+  const items = filtered.slice(0, limit);
+  const hasMore = filtered.length > limit;
   return (
     <section className="history" aria-labelledby="history-title">
       <div className="history__heading">
@@ -247,11 +128,7 @@ export function HistoryWorkspace({
 
       {getHistoryStorageWarning() && <p role="status">{getHistoryStorageWarning()}</p>}
       <div className="history__actions">
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={() => setRetry((n) => n + 1)}
-        >
+        <button className="button button--secondary" type="button" onClick={refresh}>
           Làm mới lịch sử
         </button>
         <button
@@ -264,7 +141,7 @@ export function HistoryWorkspace({
             if (deleteBrowserHistory()) {
               setSelected(null);
               setDeleteMessage("Đã xóa toàn bộ lịch sử.");
-              setRetry((n) => n + 1);
+              setLimit(20);
             } else setDeleteMessage("Không thể xóa lịch sử. Vui lòng thử lại.");
           }}
         >
@@ -279,6 +156,7 @@ export function HistoryWorkspace({
             value={cipher}
             onChange={(event) => {
               const nextCipher = event.target.value as CipherAlgorithm | "";
+              setLimit(20);
               setCipher(nextCipher);
               const nextOperation =
                 operation && !operationsFor(nextCipher, includeDh).includes(operation)
@@ -301,6 +179,7 @@ export function HistoryWorkspace({
           <select
             value={operation}
             onChange={(event) => {
+              setLimit(20);
               const nextOperation = event.target.value as Operation;
               setOperation(nextOperation);
               onFiltersChange?.({ cipher, operation: nextOperation });
@@ -316,36 +195,7 @@ export function HistoryWorkspace({
         </label>
       </div>
 
-      {loading && (
-        <p className="history__message" role="status">
-          Đang tải lịch sử…
-        </p>
-      )}
-      {keys.map(
-        (key) =>
-          streams[key].error && (
-            <p key={key} className="history__message history__message--error" role="alert">
-              {key === "common"
-                ? "Lịch sử chung"
-                : key === "dh"
-                  ? "Lịch sử Diffie–Hellman"
-                  : "Lịch sử chữ ký riêng"}
-              : {streams[key].error}{" "}
-              <button
-                type="button"
-                disabled={streams[key].loading}
-                onClick={() => {
-                  const controller = new AbortController();
-                  controllers.current.push(controller);
-                  void load(key, streams[key].cursor || undefined, controller.signal);
-                }}
-              >
-                Thử lại
-              </button>
-            </p>
-          ),
-      )}
-      {!loading && keys.every((key) => !streams[key].error) && items.length === 0 && (
+      {items.length === 0 && (
         <p className="history__message">
           {hasHistory ? "Chưa có thao tác nào khớp bộ lọc." : "Chưa có lịch sử thao tác."}
         </p>
@@ -354,7 +204,7 @@ export function HistoryWorkspace({
       {items.length > 0 && (
         <ol className="history__list" aria-label="Các thao tác gần đây">
           {items.map((item) => (
-            <li className="history__item" key={`${item.origin}-${item.id}`}>
+            <li className="history__item" key={item.id}>
               <div className="history__item-main">
                 <span
                   className={`history__status ${item.succeeded ? "history__status--ok" : "history__status--error"}`}
@@ -387,7 +237,7 @@ export function HistoryWorkspace({
                             : "Chưa xác định"}
                 </span>
                 <span className="history__status">
-                  {item.origin === "private"
+                  {item.operation === "sign" || item.operation === "verify"
                     ? "Chữ ký riêng"
                     : item.cipher === "diffie-hellman"
                       ? "Lịch sử Diffie–Hellman"
@@ -395,7 +245,7 @@ export function HistoryWorkspace({
                 </span>
                 <time dateTime={item.createdAt}>{timeLabel(item.createdAt)}</time>
               </div>
-              {item.origin === "private" && (
+              {(item.operation === "sign" || item.operation === "verify") && (
                 <div className="history__item-details">
                   {"valid" in item && item.valid !== null && (
                     <span>{item.valid ? "Chữ ký hợp lệ" : "Chữ ký không hợp lệ"}</span>
@@ -411,7 +261,7 @@ export function HistoryWorkspace({
               )}
               <div className="history__item-details">
                 <span>
-                  {item.origin === "private"
+                  {item.operation === "sign" || item.operation === "verify"
                     ? "Chữ ký RSA"
                     : item.cipher === "diffie-hellman" &&
                         item.operation &&
@@ -446,10 +296,9 @@ export function HistoryWorkspace({
         <button
           className="button button--secondary history__more"
           type="button"
-          disabled={loading}
-          onClick={() => void loadMore()}
+          onClick={() => setLimit((n) => n + 20)}
         >
-          {loading ? "Đang tải…" : "Tải thêm"}
+          Tải thêm
         </button>
       )}
       {selected !== null && (
@@ -457,7 +306,7 @@ export function HistoryWorkspace({
           key={selected}
           id={selected}
           onClose={() => setSelected(null)}
-          onDeleted={() => setRetry((n) => n + 1)}
+          onDeleted={refresh}
           onReuse={onReuse}
         />
       )}

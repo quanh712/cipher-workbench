@@ -125,13 +125,14 @@ async function recordedFetch(
   }
   const result = object(body.result);
   const file = form?.get("file");
+  const responseMode = form?.get("response_mode");
   const row = {
     id: Date.now() * 1000 + (sequence++ % 1000),
     createdAt: new Date().toISOString(),
     cipher: (algorithm === "dh" ? "diffie-hellman" : algorithm) as CipherAlgorithm,
     operation,
     source: context?.source ?? (form ? "file" : "text"),
-    responseMode: form?.get("response_mode") ?? null,
+    responseMode: responseMode === "file" || responseMode === "content" ? responseMode : null,
     inputLength:
       context?.inputLength ??
       (file instanceof File
@@ -148,7 +149,7 @@ async function recordedFetch(
         ? context?.source === "file" || form
           ? new TextEncoder().encode(body.result).byteLength
           : body.result.length
-        : form?.get("response_mode") === "file"
+        : responseMode === "file"
           ? responseBytes
           : null,
     httpStatus: failure ? 0 : response.status,

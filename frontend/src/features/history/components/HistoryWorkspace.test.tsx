@@ -78,3 +78,81 @@ it("keeps history when bulk deletion is canceled", async () => {
   expect(screen.getByText("Thành công")).toBeVisible();
   expect(localStorage.getItem(HISTORY_KEY)).toContain('"id":1');
 });
+
+it("closes an open signature when a different tab clears storage", async () => {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+      },
+    },
+  });
+  const signature = {
+    ...row,
+    createdAt: new Date().toISOString(),
+    cipher: "rsa" as const,
+    operation: "sign" as const,
+    processingState: "completed",
+    valid: null,
+    payload: { result: { mode: "raw-integer" }, numeric_input: { m: "12345" } },
+  };
+  appendBrowserHistory(signature);
+  render(<HistoryWorkspace />);
+  await userEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
+  expect(await screen.findByText("12345")).toBeVisible();
+  act(() => {
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent("storage", { key: null }));
+  });
+  expect(screen.queryByText("12345")).not.toBeInTheDocument();
+  expect(screen.getByText("Chưa có lịch sử thao tác.")).toBeVisible();
+});
+
+it("updates a paginated snapshot across tabs without losing the active filter", async () => {
+  const createdAt = new Date().toISOString();
+  const rows = Array.from({ length: 21 }, (_, id) => ({ ...row, createdAt, id }));
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(rows));
+  render(<HistoryWorkspace initialFilters={{ cipher: "caesar", operation: "encrypt" }} />);
+  expect(screen.getAllByRole("listitem")).toHaveLength(20);
+  await userEvent.click(screen.getByRole("button", { name: "Tải thêm" }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(21);
+  act(() => {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify([
+        { ...row, createdAt, operation: "decrypt" },
+        { ...row, id: 55, createdAt, succeeded: false, httpStatus: 422 },
+      ]),
+    );
+    window.dispatchEvent(new StorageEvent("storage", { key: HISTORY_KEY }));
+  });
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  expect(screen.getByText("Lỗi 422")).toBeVisible();
+  act(() => {
+    appendBrowserHistory({ ...row, id: 56, createdAt });
+  });
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+});
+
+it("does not recursively prune expired history when writes are blocked", () => {
+  render(<HistoryWorkspace />);
+  localStorage.setItem(
+    HISTORY_KEY,
+    JSON.stringify([{ ...row, createdAt: new Date(0).toISOString() }]),
+  );
+  const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("quota");
+  });
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key: HISTORY_KEY }));
+  });
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/không cho lưu lịch sử/)).toBeVisible();
+});

@@ -68,7 +68,7 @@ def _log_server_error(request: Request, exc: Exception) -> None:
         "Traceback (most recent call last):\n%s",
         type(exc).__name__,
         request.method,
-        request.url.path,
+        getattr(request.scope.get("route"), "path", "<unmatched>"),
         timestamp,
         safe_traceback or "  <unavailable>",
     )

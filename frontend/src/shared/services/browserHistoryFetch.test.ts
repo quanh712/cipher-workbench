@@ -185,3 +185,13 @@ it("measures cached JSON size in UTF-8 bytes", async () => {
     readApiJson(response, new TextEncoder().encode(json).byteLength),
   ).resolves.toMatchObject({ result: "😀" });
 });
+
+it("only records known response modes from multipart forms", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("invalid", { status: 422 }));
+  const form = new FormData();
+  form.set("action", "encrypt");
+  form.set("response_mode", "unexpected-private-value");
+  await browserHistoryFetch("/api/caesar/file", { method: "POST", body: form });
+  expect(localStorage.getItem(HISTORY_KEY)).not.toContain("unexpected-private-value");
+  expect(readBrowserHistory()[0].responseMode).toBeNull();
+});

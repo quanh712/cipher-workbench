@@ -51,3 +51,24 @@ it("keeps an empty prefix if the newest row alone exceeds capacity", () => {
   expect(readBrowserHistory()).toEqual([]);
   expect(localStorage.getItem(HISTORY_KEY)).toBe("[]");
 });
+
+it("isolates damaged entries and duplicate IDs from valid records", () => {
+  const valid = row(3);
+  const bad = [
+    { ...row(5), durationMs: null },
+    { ...row(6), inputLength: {} },
+    {
+      ...row(7),
+      cipher: "rsa",
+      operation: "verify",
+      valid: true,
+      processingState: "completed",
+      payload: null,
+    },
+    { ...row(8), cipher: "diffie-hellman", operation: "constructor" },
+    { ...row(9), cipher: "unknown" },
+  ];
+  localStorage.setItem(HISTORY_KEY, JSON.stringify([...bad, valid, { ...valid, durationMs: 100 }]));
+  expect(readBrowserHistory()).toEqual([valid]);
+  expect(JSON.parse(localStorage.getItem(HISTORY_KEY)!)).toEqual([valid]);
+});
