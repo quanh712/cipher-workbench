@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { HILL_FILE_HINT } from "../utils/limits";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
@@ -614,25 +615,31 @@ function AnalysisPanel({ cipher }: { cipher: Controller }) {
 
 export function HillWorkspace({ cipher }: { cipher: Controller }) {
   return (
-    <ConfirmWorkspace className="cipher-workspace hill-workspace">
-      <CipherIntro
-        title="Hill"
-        description="Mã hóa và giải mã các khối chữ cái bằng ma trận khóa."
-      />
-      <CipherModeSelector value={cipher.mode} disabled={cipher.isBusy} onChange={cipher.setMode} />
+    <ConfirmWorkspace
+      hasDraft={Boolean(
+        cipher.file ||
+        cipher.text ||
+        cipher.result ||
+        cipher.keyword ||
+        cipher.m !== 2 ||
+        cipher.matrix.some((row) => row.some(Boolean)),
+      )}
+      className="cipher-workspace hill-workspace"
+    >
+      <CipherIntro title="Hill" description="Mã hóa và giải mã các khối chữ cái bằng ma trận khóa.">
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isBusy}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
+
       <div className="helper-row">
         <span>
           Hill biến đổi các nhóm chữ A–Z bằng ma trận modulo 26; dấu câu và khoảng trắng được giữ
           nguyên.
         </span>
-        <button
-          className="button button--secondary"
-          type="button"
-          disabled={cipher.isBusy}
-          onClick={cipher.loadExample}
-        >
-          Tạo ví dụ
-        </button>
+        <ExampleButton disabled={cipher.isBusy} onClick={cipher.loadExample} />
       </div>
       <KeyAlignedColumns>
         <div className="workspace__input-column">

@@ -5,9 +5,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 24px;
-  width: min(1180px, calc(100% - 40px));
+  width: var(--content-width);
   margin: 0 auto;
-  padding: 24px 0 32px;
+  padding: 16px 0 32px;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 14px;

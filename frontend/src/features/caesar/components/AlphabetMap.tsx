@@ -2,13 +2,21 @@ import type { CipherMode } from "../types/cipher";
 
 interface AlphabetMapProps {
   mode: CipherMode;
-  normalizedKey: number;
+  normalizedKey: number | null;
   input: string;
 }
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export function AlphabetMap({ mode, normalizedKey, input }: AlphabetMapProps) {
+  if (normalizedKey === null) {
+    return (
+      <section className="map-section" aria-label="Bảng dịch chuyển">
+        <div className="section-label">Bảng dịch chuyển</div>
+        <p className="map-hint">Nhập khóa hợp lệ để xem bảng dịch chuyển.</p>
+      </section>
+    );
+  }
   const usedLetters = new Set(
     Array.from(input.toUpperCase()).filter((character) => alphabet.includes(character)),
   );
@@ -24,7 +32,7 @@ export function AlphabetMap({ mode, normalizedKey, input }: AlphabetMapProps) {
     <section className="map-section" aria-labelledby="alphabet-map-title">
       <div className="section-label">
         <span>Bảng dịch chuyển</span>
-        <span className="map-legend">Tô đỏ: chữ có trong đầu vào</span>
+        <span className="map-legend">Chữ gạch chân có trong đầu vào</span>
       </div>
       <div className="panel alphabet-panel">
         <div className="panel__header">
@@ -32,6 +40,7 @@ export function AlphabetMap({ mode, normalizedKey, input }: AlphabetMapProps) {
             Khóa {normalizedKey} · A → {mappedAlphabet[0]}
           </h2>
         </div>
+        <p className="map-scroll-hint">Cuộn ngang để xem hết bảng chữ cái.</p>
         <div className="alphabet-map" tabIndex={0} role="region" aria-label="Bảng ánh xạ chữ cái">
           <div className="alphabet-row">
             <span className="alphabet-label">{isEncrypting ? "Bản rõ" : "Bản mã"}</span>

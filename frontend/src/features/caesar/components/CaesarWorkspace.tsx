@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
@@ -45,30 +46,29 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
   }
 
   return (
-    <ConfirmWorkspace className="cipher-workspace">
+    <ConfirmWorkspace
+      hasDraft={Boolean(cipher.file || cipher.text || cipher.result || cipher.key)}
+      className="cipher-workspace"
+    >
       <CipherIntro
         title="Caesar"
+        mobileDescription="Dịch từng chữ cái theo khóa đã chọn."
         description="Mã hóa và giải mã bằng cách dịch vòng bảng chữ cái."
-      />
-      <CipherModeSelector
-        value={cipher.mode}
-        disabled={cipher.isLoading}
-        onChange={cipher.setMode}
-      />
+      >
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isLoading}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
+
       <div className="helper-row">
         <span>
           {cipher.mode === "encrypt"
-            ? "Nhập hoặc dán bản rõ bên dưới để mã hóa bằng Caesar."
-            : "Nhập hoặc dán bản mã bên dưới để giải mã bằng Caesar."}
+            ? "Nhập bản rõ hoặc dùng ví dụ."
+            : "Nhập bản mã hoặc dùng ví dụ."}
         </span>
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={cipher.loadExample}
-          disabled={cipher.isLoading}
-        >
-          Tạo ví dụ
-        </button>
+        <ExampleButton onClick={cipher.loadExample} disabled={cipher.isLoading} />
       </div>
 
       <KeyAlignedColumns>
@@ -127,7 +127,7 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
 
       <AlphabetMap
         mode={cipher.mode}
-        normalizedKey={cipher.normalizedKey ?? 0}
+        normalizedKey={cipher.normalizedKey}
         input={cipher.inputType === "text" ? cipher.text : cipher.fileText}
       />
 

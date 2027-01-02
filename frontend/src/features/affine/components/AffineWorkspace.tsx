@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
@@ -49,26 +50,27 @@ export function AffineWorkspace({ cipher }: AffineWorkspaceProps) {
   const currentInput = cipher.inputType === "text" ? cipher.text : cipher.fileText;
 
   return (
-    <ConfirmWorkspace className="cipher-workspace">
+    <ConfirmWorkspace
+      hasDraft={Boolean(cipher.file || cipher.text || cipher.result || cipher.a || cipher.b)}
+      className="cipher-workspace"
+    >
       <CipherIntro
         title="Affine"
         description="Mã hóa và giải mã bằng phép biến đổi với hai khóa a và b."
-      />
-      <CipherModeSelector value={cipher.mode} disabled={cipher.isBusy} onChange={cipher.setMode} />
+      >
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isBusy}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
 
       <div className="helper-row">
         <span>
           Chỉ A–Z và a–z được biến đổi. Các ký tự Unicode khác, số, dấu câu và khoảng trắng được giữ
           nguyên.
         </span>
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={cipher.loadExample}
-          disabled={cipher.isBusy}
-        >
-          Tạo ví dụ
-        </button>
+        <ExampleButton onClick={cipher.loadExample} disabled={cipher.isBusy} />
       </div>
 
       <KeyAlignedColumns>

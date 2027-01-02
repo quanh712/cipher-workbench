@@ -113,6 +113,7 @@ test("first paint needs no external stylesheet or theme script and respects save
     await page.goto("/?algorithm=caesar", { waitUntil: "commit" });
     await expect(page.locator(".hero p")).toHaveText(
       "Chọn thuật toán, nhập văn bản hoặc tải file để bắt đầu.",
+      { useInnerText: true },
     );
     await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
     const entry = page.locator('script[type="module"][src]');
@@ -203,6 +204,8 @@ test("file preview and download work while history retains no original contents"
 }) => {
   await page.goto("/?algorithm=caesar");
   await page.getByRole("button", { name: "File .txt", exact: true }).click();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Chọn file", exact: true })).toBeFocused();
   await page.getByLabel("Chọn file văn bản").setInputFiles({
     name: "public-check.txt",
     mimeType: "text/plain",
@@ -556,6 +559,7 @@ test("home requires a choice, preserves drafts and supports Back and direct link
   const selector = page.getByRole("combobox", { name: "Chọn thuật toán" });
   await expect(selector).toHaveValue("");
   await selector.selectOption("vigenere");
+  await expect(input).toBeInViewport({ ratio: 0.9 });
   await expect(page.getByRole("heading", { name: "Vigenère", exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/?algorithm=rsa&rsaTab=pem");

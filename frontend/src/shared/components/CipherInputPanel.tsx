@@ -119,6 +119,7 @@ export function CipherInputPanel(props: CipherInputPanelProps) {
             <input
               ref={fileInputRef}
               className="visually-hidden"
+              tabIndex={-1}
               type="file"
               aria-label={
                 props.fileAriaLabel ??

@@ -1,3 +1,4 @@
+import { InterfaceIcon } from "./InterfaceIcon";
 import { useRef, type KeyboardEvent } from "react";
 import { getCipherAlgorithms } from "../config/cipherAlgorithms";
 import type { CipherAlgorithm } from "../types/cipher";
@@ -5,16 +6,37 @@ import type { CipherAlgorithm } from "../types/cipher";
 interface CipherAlgorithmSelectorProps {
   value: CipherAlgorithm | null;
   disabled: boolean;
+  invalid?: boolean;
   onChange: (algorithm: CipherAlgorithm) => void;
 }
 
 export function CipherAlgorithmSelector({
   value,
   disabled,
+  invalid,
   onChange,
 }: CipherAlgorithmSelectorProps) {
+  const section = useRef<HTMLElement>(null);
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const cipherAlgorithms = getCipherAlgorithms();
+
+  function choose(algorithm: CipherAlgorithm) {
+    onChange(algorithm);
+    // Arrow-key exploration stays in the tab list. Only a committed choice reveals the tool.
+    requestAnimationFrame(() => {
+      const panel = document.getElementById(`algorithm-panel-${algorithm}`);
+      if (!panel || panel.hidden || !panel.getClientRects().length) return;
+      const top = panel.getBoundingClientRect().top;
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth";
+      if (section.current && window.matchMedia("(max-width: 520px)").matches) {
+        section.current.scrollIntoView({ block: "start", behavior });
+      } else if (top > window.innerHeight - 300) {
+        window.scrollBy({ top: top - Math.min(120, window.innerHeight * 0.2), behavior });
+      }
+    });
+  }
 
   function selectWithKeyboard(event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
     let nextIndex: number | null = null;
@@ -32,26 +54,36 @@ export function CipherAlgorithmSelector({
   }
 
   return (
-    <section className="algorithm-section" aria-labelledby="algorithm-title">
-      <div className="section-label" id="algorithm-title">
-        Thuật toán
+    <section ref={section} className="algorithm-section" aria-labelledby="algorithm-title">
+      <div className="algorithm-heading">
+        <h2 id="algorithm-title" aria-label={value ? undefined : "Chọn thuật toán để bắt đầu"}>
+          Chọn thuật toán
+        </h2>
+        <span>
+          <InterfaceIcon name="check" size={16} /> {cipherAlgorithms.length} thuật toán
+        </span>
       </div>
       <select
         className="algorithm-select-mobile"
         aria-label="Chọn thuật toán"
         value={value ?? ""}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.value as CipherAlgorithm)}
+        onChange={(event) => choose(event.target.value as CipherAlgorithm)}
       >
         <option value="" disabled>
           Chọn thuật toán…
         </option>
         {cipherAlgorithms.map((algorithm) => (
           <option key={algorithm.value} value={algorithm.value}>
-            {algorithm.name}
+            {algorithm.available ? algorithm.name : `${algorithm.name} (${algorithm.status})`}
           </option>
         ))}
       </select>
+      {!value && !invalid && (
+        <p className="algorithm-hint">
+          Nếu mới bắt đầu, hãy thử Caesar để xem từng chữ cái dịch chuyển như thế nào.
+        </p>
+      )}
       <div className="algorithm-selector" role="tablist" aria-label="Thuật toán mật mã">
         {cipherAlgorithms.map((algorithm, index) => (
           <button
@@ -71,20 +103,15 @@ export function CipherAlgorithmSelector({
             aria-selected={value === algorithm.value}
             tabIndex={value === algorithm.value || (value === null && index === 0) ? 0 : -1}
             disabled={disabled}
-            onClick={() => onChange(algorithm.value)}
+            onClick={() => choose(algorithm.value)}
             onKeyDown={(event) => selectWithKeyboard(event, index)}
           >
             <span className="algorithm-button__name">{algorithm.name}</span>
             <span className="algorithm-button__description">{algorithm.description}</span>
-            <span
-              className={
-                algorithm.available
-                  ? "algorithm-button__status algorithm-button__status--ready"
-                  : "algorithm-button__status"
-              }
-            >
+            <span className={algorithm.available ? "visually-hidden" : "algorithm-button__status"}>
               {algorithm.status}
             </span>
+            <InterfaceIcon name={value === algorithm.value ? "check" : "next"} size={20} />
           </button>
         ))}
       </div>

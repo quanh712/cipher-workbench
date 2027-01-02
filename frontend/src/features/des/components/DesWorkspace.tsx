@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { DES_FILE_HINT } from "../utils/validation";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
@@ -81,33 +82,48 @@ export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
   }
 
   return (
-    <ConfirmWorkspace className="cipher-workspace" ref={workspace} aria-busy={cipher.isBusy}>
+    <ConfirmWorkspace
+      hasDraft={Boolean(
+        cipher.file ||
+        cipher.text ||
+        cipher.result ||
+        cipher.key ||
+        cipher.iv ||
+        cipher.cipherMode !== "ECB" ||
+        cipher.format !== "text",
+      )}
+      className="cipher-workspace"
+      ref={workspace}
+      aria-busy={cipher.isBusy}
+    >
       <CipherIntro
         title="DES"
         description="Mã hóa và giải mã theo khối 64 bit với cấu trúc Feistel 16 vòng."
-      />
+      >
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isBusy}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
       {cipher.isDemo && (
         <p className="des-demo-banner" role="note">
           Đây là dữ liệu mô phỏng. Kết quả không được tính từ nội dung hoặc khóa bạn nhập.
         </p>
       )}
-      <CipherModeSelector value={cipher.mode} disabled={cipher.isBusy} onChange={cipher.setMode} />
+
       <div className="helper-row">
         <span>
           DES dùng khóa 64 bit, trong đó 56 bit có hiệu lực. Mỗi khối 64 bit đi qua 16 vòng Feistel;
           khi giải mã, các khóa con được dùng theo thứ tự ngược.
         </span>
-        <button
-          className="button button--secondary"
-          type="button"
+        <ExampleButton
           disabled={cipher.isBusy}
           onClick={() => {
             setFilePreview(null);
             cipher.loadExample();
           }}
-        >
-          Tạo ví dụ
-        </button>
+        />
       </div>
       {!cipher.isDemo && (
         <section className="des-options" aria-label="Tùy chọn DES">

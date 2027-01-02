@@ -1,3 +1,4 @@
+import { InterfaceIcon } from "./InterfaceIcon";
 import { useTheme } from "../hooks/useTheme";
 import { ThemeToggle } from "./ThemeToggle";
 import { CipherMark } from "./CipherMark";
@@ -33,7 +34,7 @@ export function AppHeader({ disabled, onReset, onHome }: AppHeaderProps) {
         <div className="nav__actions">
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button className="refresh-button" type="button" onClick={onReset} disabled={disabled}>
-            <span aria-hidden="true">↻</span>
+            <InterfaceIcon name="reset" size={16} />
             Đặt lại tất cả
           </button>
         </div>

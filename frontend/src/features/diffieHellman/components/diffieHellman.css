@@ -5,13 +5,6 @@
   min-width: 0;
 }
 
-.dh__intro h2 {
-  margin: 0 0 6px;
-  font-size: clamp(28px, 4vw, 36px);
-  letter-spacing: -0.025em;
-}
-
-.dh__intro p,
 .dh__help {
   margin: 0;
   color: var(--muted);

@@ -2,14 +2,16 @@ import { useLayoutEffect, useRef, type ComponentPropsWithRef } from "react";
 
 /** Confirm replacing an exercise without storing any of its contents outside the page. */
 export function ConfirmWorkspace({
+  hasDraft,
   children,
   className,
   ref,
   ...props
-}: ComponentPropsWithRef<"div">) {
+}: ComponentPropsWithRef<"div"> & { hasDraft?: boolean }) {
   const root = useRef<HTMLDivElement | null>(null);
   const defaults = useRef(new WeakMap<Element, string>());
   useLayoutEffect(() => {
+    if (hasDraft !== undefined) return;
     root.current?.querySelectorAll("input, select").forEach((element) => {
       if (!defaults.current.has(element))
         defaults.current.set(element, (element as HTMLInputElement).value);
@@ -31,15 +33,16 @@ export function ConfirmWorkspace({
         if (!/^(Đặt lại|Tạo ví dụ)/.test(label)) return;
         const scope = button.closest("[data-confirm-scope]") ?? event.currentTarget;
         const hasContent =
-          Array.from(scope.querySelectorAll("textarea, input, select")).some((element) => {
+          hasDraft ??
+          (Array.from(scope.querySelectorAll("textarea, input, select")).some((element) => {
             const input = element as HTMLInputElement;
             if (input.type === "radio" || input.type === "checkbox") return false;
             if (input.tagName === "TEXTAREA" || input.type === "file") return Boolean(input.value);
             return input.value !== (defaults.current.get(element) ?? "");
           }) ||
-          Array.from(scope.querySelectorAll(".output:not(.output--empty)")).some((element) =>
-            Boolean(element.textContent?.trim()),
-          );
+            Array.from(scope.querySelectorAll(".output:not(.output--empty)")).some((element) =>
+              Boolean(element.textContent?.trim()),
+            ));
         if (
           hasContent &&
           !window.confirm(

@@ -26,7 +26,7 @@ import { useVigenereCipher } from "../features/vigenere/hooks/useVigenereCipher"
 import type { VerificationDraft } from "../features/history/services/signatureHistoryApi";
 import { CipherAlgorithmSelector } from "../shared/components/CipherAlgorithmSelector";
 import { AppHeader } from "../shared/components/AppHeader";
-import { CipherMark } from "../shared/components/CipherMark";
+import { InterfaceIcon } from "../shared/components/InterfaceIcon";
 import { WorkbenchBackground } from "../shared/components/WorkbenchBackground";
 import { getCipherAlgorithms } from "../shared/config/cipherAlgorithms";
 import type { CipherAlgorithm } from "../shared/types/cipher";
@@ -280,62 +280,68 @@ export function App({
   return (
     <>
       <WorkbenchBackground />
-      <AppHeader
-        disabled={isLoading}
-        onReset={resetWorkspace}
-        onHome={() =>
-          navigate({
-            algorithm: null,
-            showHistory: false,
-            rsaTab: "encrypt",
-            mode: "encrypt",
-            rsaTextMode: "encrypt",
-          })
-        }
-      />
-      <main className="page">
-        <header className="hero">
-          <WorkbenchBackground variant="hex" />
-          <div className="hero__title">
-            <h1 className="brand-lockup">
-              <CipherMark busy={isLoading || diffieHellman.isBusy} />
-              <span>Mã hóa &amp; giải mã</span>
-            </h1>
+      <header className="masthead">
+        <AppHeader
+          disabled={isLoading}
+          onReset={resetWorkspace}
+          onHome={() =>
+            navigate({
+              algorithm: null,
+              showHistory: false,
+              rsaTab: "encrypt",
+              mode: "encrypt",
+              rsaTextMode: "encrypt",
+            })
+          }
+        />
+        {historyAvailable && (
+          <div className="view-switch" role="group" aria-label="Khu vực làm việc">
+            <button
+              type="button"
+              className={!showHistory ? "view-switch__active" : ""}
+              aria-pressed={!showHistory}
+              onClick={() => navigate({ showHistory: false })}
+            >
+              Công cụ
+            </button>
+            <button
+              type="button"
+              className={showHistory ? "view-switch__active" : ""}
+              aria-pressed={showHistory}
+              onClick={() => {
+                setVerification(undefined);
+                navigate({ showHistory: true });
+              }}
+            >
+              Lịch sử thao tác
+            </button>
           </div>
+        )}
+        <div className="hero">
+          <WorkbenchBackground variant="hex" />
+          <h1>Mã hóa &amp; giải mã</h1>
           <p>
-            {algorithm === "diffie-hellman"
-              ? "Thử thiết lập bí mật chung giữa hai bên bằng Diffie–Hellman."
-              : algorithm === "rsa"
-                ? "Thử sinh khóa RSA và xem cách mã hóa từng khối số."
-                : "Chọn thuật toán, nhập văn bản hoặc tải file để bắt đầu."}
+            {showHistory ? (
+              "Xem và lọc các thao tác đã lưu trên trình duyệt này."
+            ) : algorithm === "diffie-hellman" ? (
+              "Thử thiết lập bí mật chung giữa hai bên bằng Diffie–Hellman."
+            ) : algorithm === "rsa" ? (
+              "Thử sinh khóa RSA và xem cách mã hóa từng khối số."
+            ) : (
+              <>
+                <span className="wide-copy">
+                  Chọn thuật toán, nhập văn bản hoặc tải file để bắt đầu.
+                </span>
+                <span className="compact-copy">Nhập văn bản hoặc tải file để thực hành.</span>
+              </>
+            )}
           </p>
-        </header>
+        </div>
+      </header>
+      <main className="page">
         <div className="workspace">
           {storageWarning && (
             <p role="alert">{storageWarning} Hãy sao chép hoặc tải kết quả để giữ lại.</p>
-          )}
-          {historyAvailable && (
-            <div className="view-switch" role="group" aria-label="Khu vực làm việc">
-              <button
-                type="button"
-                className={!showHistory ? "view-switch__active" : ""}
-                aria-pressed={!showHistory}
-                onClick={() => navigate({ showHistory: false })}
-              >
-                Công cụ
-              </button>
-              <button
-                type="button"
-                className={showHistory ? "view-switch__active" : ""}
-                aria-pressed={showHistory}
-                onClick={() => {
-                  setVerification(undefined);
-                  navigate({ showHistory: true });
-                }}
-              >
-                Lịch sử thao tác
-              </button>
-            </div>
           )}
           {showHistory && historyAvailable && (
             <WorkspaceErrorBoundary>
@@ -367,27 +373,28 @@ export function App({
           )}
           <div hidden={showHistory}>
             <aside className="practice-notice" aria-label="Lưu ý trước khi nhập dữ liệu">
-              <strong>Chỉ dùng dữ liệu và khóa thử nghiệm.</strong> Đây là công cụ học tập. Văn bản,
-              nội dung file và khóa bạn dùng để thực hiện thao tác được gửi tới máy chủ.{" "}
-              <a href="#chinh-sach-bao-mat" aria-haspopup="dialog">
-                Đọc chính sách bảo mật
-              </a>
-              .
+              <InterfaceIcon name="shield" />
+              <div>
+                <strong>Chỉ dùng dữ liệu và khóa thử nghiệm.</strong> Văn bản, nội dung file và khóa
+                được gửi tới máy chủ khi bạn thực hiện thao tác.{" "}
+                <a
+                  href="#chinh-sach-bao-mat"
+                  aria-haspopup="dialog"
+                  aria-label="Đọc chính sách bảo mật"
+                >
+                  Chính sách bảo mật
+                </a>
+                .
+              </div>
             </aside>
             <CipherAlgorithmSelector
               value={algorithm}
               disabled={isLoading}
+              invalid={invalidAlgorithm}
               onChange={changeAlgorithm}
             />
-            {!algorithm && (
-              <section aria-labelledby="choose-algorithm-title">
-                <h2 id="choose-algorithm-title">Chọn thuật toán để bắt đầu</h2>
-                {invalidAlgorithm && (
-                  <p role="status">
-                    Thuật toán trong liên kết không khả dụng. Hãy chọn lại bên trên.
-                  </p>
-                )}
-              </section>
+            {!algorithm && invalidAlgorithm && (
+              <p role="status">Thuật toán trong liên kết không khả dụng. Hãy chọn lại bên trên.</p>
             )}
             {[...cipherAlgorithms]
               .sort((a, b) => Number(b.value === algorithm) - Number(a.value === algorithm))
@@ -400,7 +407,13 @@ export function App({
                   hidden={algorithm !== panelAlgorithm}
                 >
                   <WorkspaceErrorBoundary>
-                    <Suspense fallback={<p role="status">Đang tải giao diện…</p>}>
+                    <Suspense
+                      fallback={
+                        <p className="workspace-loading" role="status">
+                          Đang tải giao diện…
+                        </p>
+                      }
+                    >
                       {algorithm === panelAlgorithm ||
                       (["rsa", "diffie-hellman"].includes(panelAlgorithm) &&
                         opened.includes(panelAlgorithm))

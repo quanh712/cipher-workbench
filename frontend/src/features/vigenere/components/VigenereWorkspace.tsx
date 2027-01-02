@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
@@ -44,27 +45,24 @@ export function VigenereWorkspace({ cipher }: VigenereWorkspaceProps) {
   }
 
   return (
-    <ConfirmWorkspace className="cipher-workspace">
-      <CipherIntro title="Vigenère" description="Mã hóa và giải mã văn bản bằng khóa dạng từ." />
-      <CipherModeSelector
-        value={cipher.mode}
-        disabled={cipher.isLoading}
-        onChange={cipher.setMode}
-      />
+    <ConfirmWorkspace
+      hasDraft={Boolean(cipher.file || cipher.text || cipher.result || cipher.key)}
+      className="cipher-workspace"
+    >
+      <CipherIntro title="Vigenère" description="Mã hóa và giải mã văn bản bằng khóa dạng từ.">
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isLoading}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
 
       <div className="helper-row">
         <span>
           Khóa chỉ dịch sang chữ tiếp theo khi gặp A–Z hoặc a–z. Các ký tự Unicode khác, số, dấu câu
           và khoảng trắng được giữ nguyên.
         </span>
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={cipher.loadExample}
-          disabled={cipher.isLoading}
-        >
-          Tạo ví dụ
-        </button>
+        <ExampleButton onClick={cipher.loadExample} disabled={cipher.isLoading} />
       </div>
 
       <KeyAlignedColumns>

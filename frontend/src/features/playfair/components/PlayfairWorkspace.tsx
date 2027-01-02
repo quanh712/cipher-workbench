@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { PUBLIC_MODE } from "../../../shared/utils/textFileValidation";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
@@ -45,16 +46,20 @@ export function PlayfairWorkspace({ cipher }: PlayfairWorkspaceProps) {
   }
 
   return (
-    <ConfirmWorkspace className="cipher-workspace">
+    <ConfirmWorkspace
+      hasDraft={Boolean(cipher.file || cipher.text || cipher.result || cipher.key)}
+      className="cipher-workspace"
+    >
       <CipherIntro
         title="Playfair"
         description="Mã hóa và giải mã từng cặp chữ cái với bảng khóa 5×5."
-      />
-      <CipherModeSelector
-        value={cipher.mode}
-        disabled={cipher.isLoading}
-        onChange={cipher.setMode}
-      />
+      >
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isLoading}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
 
       <div className="helper-row">
         <span>
@@ -62,14 +67,7 @@ export function PlayfairWorkspace({ cipher }: PlayfairWorkspaceProps) {
           cả ký tự đệm X/Q; bộ lọc có thể xóa nhầm chữ X/Q thật. Kết quả không khôi phục nguyên văn
           đầu vào.
         </span>
-        <button
-          className="button button--secondary playfair-example"
-          type="button"
-          onClick={cipher.loadExample}
-          disabled={cipher.isLoading}
-        >
-          Tạo ví dụ
-        </button>
+        <ExampleButton onClick={cipher.loadExample} disabled={cipher.isLoading} />
       </div>
 
       <KeyAlignedColumns alignTo="input">

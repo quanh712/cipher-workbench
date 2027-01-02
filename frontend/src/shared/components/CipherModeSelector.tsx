@@ -1,3 +1,4 @@
+import { InterfaceIcon } from "./InterfaceIcon";
 import { useId, useRef, type KeyboardEvent } from "react";
 import type { CipherMode } from "../types/cipher";
 
@@ -30,7 +31,7 @@ export function CipherModeSelector({ value, disabled, onChange }: CipherModeSele
   }
 
   return (
-    <section className="mode-section" aria-labelledby={titleId}>
+    <div className="mode-section">
       <div className="section-label" id={titleId}>
         Chế độ
       </div>
@@ -50,14 +51,11 @@ export function CipherModeSelector({ value, disabled, onChange }: CipherModeSele
             type="button"
             disabled={disabled}
           >
-            <span aria-hidden="true">{mode === "encrypt" ? "🔒" : "🔓"}</span>
-            <span>
-              <small>Chế độ</small>
-              {mode === "encrypt" ? "Mã hóa" : "Giải mã"}
-            </span>
+            <InterfaceIcon name={mode === "encrypt" ? "lock" : "unlock"} />
+            {mode === "encrypt" ? "Mã hóa" : "Giải mã"}
           </button>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

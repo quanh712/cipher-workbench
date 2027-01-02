@@ -1,3 +1,5 @@
+import { CipherIntro } from "../../../shared/components/CipherIntro";
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { useEffect, useId, useRef } from "react";
@@ -74,10 +76,10 @@ export function DiffieHellmanWorkspace({ cipher }: { cipher: DiffieHellmanContro
 
   return (
     <ConfirmWorkspace className="cipher-workspace dh">
-      <header className="dh__intro">
-        <h2>Diffie–Hellman</h2>
-        <p>Nhập tham số để hai bên A và B thiết lập bí mật chung.</p>
-      </header>
+      <CipherIntro
+        title="Diffie–Hellman"
+        description="Nhập tham số để hai bên A và B thiết lập bí mật chung."
+      />
       <form
         ref={form}
         className="dh__form"
@@ -91,9 +93,7 @@ export function DiffieHellmanWorkspace({ cipher }: { cipher: DiffieHellmanContro
       >
         <div className="dh__preset-bar">
           <div className="button-group" role="group" aria-label="Dữ liệu mẫu Diffie–Hellman">
-            <button className="button button--secondary" type="button" onClick={cipher.loadExample}>
-              Tạo ví dụ
-            </button>
+            <ExampleButton onClick={cipher.loadExample} />
             <button className="button button--secondary" type="button" onClick={cipher.resetAll}>
               Đặt lại
             </button>

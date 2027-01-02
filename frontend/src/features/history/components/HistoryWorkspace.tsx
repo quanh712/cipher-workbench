@@ -126,6 +126,7 @@ export function HistoryWorkspace({
         </div>
       </div>
 
+      {!hasHistory && <p className="history__message">Chưa có lịch sử thao tác.</p>}
       {getHistoryStorageWarning() && <p role="status">{getHistoryStorageWarning()}</p>}
       <div className="history__actions">
         <button className="button button--secondary" type="button" onClick={refresh}>
@@ -193,14 +194,25 @@ export function HistoryWorkspace({
             ))}
           </select>
         </label>
+        {(cipher || operation) && (
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => {
+              setCipher("");
+              setOperation("");
+              setLimit(20);
+              onFiltersChange?.({ cipher: "", operation: "" });
+            }}
+          >
+            Xóa bộ lọc
+          </button>
+        )}
       </div>
 
-      {items.length === 0 && (
-        <p className="history__message">
-          {hasHistory ? "Chưa có thao tác nào khớp bộ lọc." : "Chưa có lịch sử thao tác."}
-        </p>
+      {hasHistory && !items.length && (
+        <p className="history__message">Chưa có thao tác nào khớp bộ lọc.</p>
       )}
-
       {items.length > 0 && (
         <ol className="history__list" aria-label="Các thao tác gần đây">
           {items.map((item) => (

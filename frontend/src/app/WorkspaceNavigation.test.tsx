@@ -170,6 +170,11 @@ it("keeps both history filters when returning from tools", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Lịch sử thao tác" }));
   expect(await screen.findByRole("combobox", { name: "Thuật toán" })).toHaveValue("caesar");
   expect(screen.getByRole("combobox", { name: "Thao tác" })).toHaveValue("decrypt");
+  fireEvent.click(screen.getByRole("button", { name: "Xóa bộ lọc" }));
+  fireEvent.click(screen.getByRole("button", { name: "Công cụ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Lịch sử thao tác" }));
+  expect(await screen.findByRole("combobox", { name: "Thuật toán" })).toHaveValue("");
+  expect(screen.getByRole("combobox", { name: "Thao tác" })).toHaveValue("");
 });
 
 it.each(["caesar", "vigenere", "playfair", "affine", "columnar", "hill", "des"])(

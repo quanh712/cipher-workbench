@@ -1,3 +1,4 @@
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import { CipherIntro } from "../../../shared/components/CipherIntro";
 import { CipherActions } from "../../../shared/components/CipherActions";
@@ -46,26 +47,27 @@ export function ColumnarWorkspace({ cipher }: ColumnarWorkspaceProps) {
   }
 
   return (
-    <ConfirmWorkspace className="cipher-workspace">
+    <ConfirmWorkspace
+      hasDraft={Boolean(cipher.file || cipher.text || cipher.result || cipher.key)}
+      className="cipher-workspace"
+    >
       <CipherIntro
         title="Hệ mã hàng"
         description="Mã hóa và giải mã bằng cách hoán vị các cột theo khóa."
-      />
-      <CipherModeSelector value={cipher.mode} disabled={cipher.isBusy} onChange={cipher.setMode} />
+      >
+        <CipherModeSelector
+          value={cipher.mode}
+          disabled={cipher.isBusy}
+          onChange={cipher.setMode}
+        />
+      </CipherIntro>
 
       <div className="helper-row">
         <span>
           Hệ mã hàng chỉ đổi vị trí các ký tự Unicode, giữ nguyên cả dấu, khoảng trắng và xuống
           dòng. Không thêm hoặc xóa ký tự đệm.
         </span>
-        <button
-          className="button button--secondary"
-          type="button"
-          onClick={cipher.loadExample}
-          disabled={cipher.isBusy}
-        >
-          Tạo ví dụ
-        </button>
+        <ExampleButton onClick={cipher.loadExample} disabled={cipher.isBusy} />
       </div>
 
       <KeyAlignedColumns>

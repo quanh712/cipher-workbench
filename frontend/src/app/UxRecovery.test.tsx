@@ -120,3 +120,43 @@ it("reports a history storage failure beside a successful result", async () => {
   ).toBeVisible();
   expect(screen.getByRole("alert")).toHaveTextContent("không cho lưu lịch sử");
 });
+
+it("shows the Caesar alphabet only for a valid key, including zero", () => {
+  render(<App />);
+  const key = screen.getByRole("textbox", { name: "Khóa Caesar" });
+  const map = () => screen.queryByRole("region", { name: "Bảng ánh xạ chữ cái" });
+  expect(map()).toBeNull();
+  fireEvent.input(key, { target: { value: "0" } });
+  expect(map()).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Khóa 0 · A → A" })).toBeVisible();
+  fireEvent.input(key, { target: { value: "z" } });
+  expect(map()).toBeNull();
+  expect(screen.getByText("Nhập khóa hợp lệ để xem bảng dịch chuyển.")).toBeVisible();
+});
+
+it("protects a key-only draft after switching away and back", () => {
+  render(<App />);
+  const key = () => screen.getByRole("textbox", { name: "Khóa Caesar" });
+  fireEvent.input(key(), { target: { value: "19" } });
+  fireEvent.click(screen.getByRole("tab", { name: /Vigenère/ }));
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
+  const button = screen.getByRole("button", { name: "Tạo ví dụ" });
+  vi.mocked(window.confirm).mockReturnValueOnce(false);
+  fireEvent.click(button);
+  expect(window.confirm).toHaveBeenCalledOnce();
+  expect(key()).toHaveValue("19");
+  fireEvent.click(button);
+  expect(key()).toHaveValue("3");
+});
+
+it("does not ask to overwrite a restored key after the user has cleared it", () => {
+  render(<App />);
+  const key = () => screen.getByRole("textbox", { name: "Khóa Caesar" });
+  fireEvent.input(key(), { target: { value: "19" } });
+  fireEvent.click(screen.getByRole("tab", { name: /Vigenère/ }));
+  fireEvent.click(screen.getByRole("tab", { name: /Caesar/ }));
+  fireEvent.input(key(), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
+  expect(window.confirm).not.toHaveBeenCalled();
+  expect(key()).toHaveValue("3");
+});

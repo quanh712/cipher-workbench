@@ -1,3 +1,5 @@
+import { CipherIntro } from "../../../shared/components/CipherIntro";
+import { ExampleButton } from "../../../shared/components/ExampleButton";
 import type { RsaTab } from "../../../app/useWorkspaceNavigation";
 import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
@@ -456,18 +458,16 @@ export function RsaWorkspace({
       className="cipher-workspace rsa"
       aria-busy={cipher.isBusy || signature.loading}
     >
-      <header className="rsa__intro">
-        <div>
-          <h2>RSA từng bước</h2>
-          <p>
-            {signatureTab
-              ? "Dùng khóa riêng để ký một số và khóa công khai để kiểm tra chữ ký."
-              : tab === "pem"
-                ? "Ký hoặc kiểm tra văn bản và file bằng khóa PEM."
-                : "Sinh khóa hoặc nhập khóa có sẵn để mã hóa và giải mã số, văn bản."}
-          </p>
-        </div>
-      </header>
+      <CipherIntro
+        title="RSA từng bước"
+        description={
+          signatureTab
+            ? "Dùng khóa riêng để ký một số và khóa công khai để kiểm tra chữ ký."
+            : tab === "pem"
+              ? "Ký hoặc kiểm tra văn bản và file bằng khóa PEM."
+              : "Sinh khóa hoặc nhập khóa có sẵn để mã hóa và giải mã số, văn bản."
+        }
+      />
       <div className="rsa__toolbar">
         <div className="rsa__tabs" role="tablist" aria-label="Chức năng RSA">
           {tabs.map((value, index) => (
@@ -508,9 +508,7 @@ export function RsaWorkspace({
           ))}
         </div>
         <div className="button-group rsa__toolbar-actions" role="group" aria-label="Thao tác RSA">
-          <button
-            className="button button--secondary"
-            type="button"
+          <ExampleButton
             onClick={() => {
               if (tab === "pem") {
                 void pemPanel.current?.loadExample();
@@ -523,9 +521,7 @@ export function RsaWorkspace({
                 cipher.loadExample();
               }
             }}
-          >
-            Tạo ví dụ
-          </button>
+          />
           <button
             className="button button--secondary"
             type="button"
