@@ -20,6 +20,37 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(image=image), self.assertRaises(ValueError):
                 release.validate_candidate(image, SHA)
 
+    @patch.object(release.urllib.request, "urlopen")
+    @patch.object(release, "request")
+    def test_smoke_recognizes_application_root_with_attributes(self, request, urlopen):
+        for html in (
+            b'<div id="root"></div>',
+            b'<div id="root" inert></div>',
+            b"<div inert id='root' class='app'></div>",
+        ):
+            with self.subTest(html=html):
+                request.side_effect = [
+                    {"success": True, "result": {"database": "disabled", "history": "disabled"}},
+                    {"revision": SHA},
+                    {"success": True, "result": "DEF"},
+                ]
+                urlopen.return_value.__enter__.return_value.read.return_value = html
+                self.assertEqual(release.smoke("https://staging.example.com", SHA)["frontend"], "passed")
+
+    @patch.object(release.urllib.request, "urlopen")
+    @patch.object(release, "request")
+    def test_smoke_rejects_missing_application_root(self, request, urlopen):
+        for html in (b'<div id="app-loading"></div>', b"<script>const x = '<div id=\"root\">';</script>"):
+            with self.subTest(html=html):
+                request.side_effect = [
+                    {"success": True, "result": {"database": "disabled", "history": "disabled"}},
+                    {"revision": SHA},
+                    {"success": True, "result": "DEF"},
+                ]
+                urlopen.return_value.__enter__.return_value.read.return_value = html
+                with self.assertRaisesRegex(RuntimeError, "Built frontend"):
+                    release.smoke("https://staging.example.com", SHA)
+
     @patch.object(release, "request")
     def test_wrong_running_release_cannot_pass_smoke(self, request):
         request.side_effect = [

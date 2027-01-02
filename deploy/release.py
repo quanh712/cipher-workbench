@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
@@ -39,6 +40,15 @@ def validate_candidate(image, revision):
         raise ValueError("Expected the private project image pinned by digest and a full Git SHA")
 
 
+
+class ApplicationRootParser(HTMLParser):
+    found = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "div" and dict(attrs).get("id") == "root":
+            self.found = True
+
+
 def smoke(base_url, revision):
     if not base_url.startswith("https://") or "@" in base_url or "?" in base_url:
         raise ValueError("Service URL must be HTTPS without credentials or query")
@@ -54,7 +64,9 @@ def smoke(base_url, revision):
     if result.get("success") is not True or result.get("result") != "DEF":
         raise RuntimeError("Caesar API smoke failed")
     with urllib.request.urlopen(base_url + "/", timeout=30) as response:
-        if b'<div id="root">' not in response.read():
+        root = ApplicationRootParser()
+        root.feed(response.read().decode("utf-8"))
+        if not root.found:
             raise RuntimeError("Built frontend is not being served")
     return {"health": "passed", "release": "passed", "caesar": "passed", "frontend": "passed"}
 
