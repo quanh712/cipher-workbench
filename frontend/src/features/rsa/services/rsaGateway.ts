@@ -29,9 +29,11 @@ export interface RsaGateway {
 }
 
 export class RsaGatewayError extends Error {
-  constructor(message: string) {
+  readonly field?: "p" | "q" | "e";
+  constructor(message: string, field?: unknown) {
     super(message);
     this.name = "RsaGatewayError";
+    if (field === "p" || field === "q" || field === "e") this.field = field;
   }
 }
 

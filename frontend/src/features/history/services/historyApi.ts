@@ -14,6 +14,8 @@ export interface HistoryItem {
   cipher: CipherAlgorithm;
   operation: HistoryOperation | null;
   source: "text" | "file";
+  rsaInput?: "number" | "text";
+  dhSide?: "A" | "B";
   responseMode: "content" | "file" | null;
   inputLength: number | null;
   outputLength: number | null;

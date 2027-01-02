@@ -88,9 +88,19 @@ test("binary upload only shows metadata and downloads a labeled fixture", async 
 
 test("keyboard navigation and dark theme keep DES usable", async ({ page }, info) => {
   test.skip(info.project.name === "disabled");
-  await page.getByRole("tab", { name: /Caesar/ }).focus();
-  await page.keyboard.press("End");
-  await expect(page.getByRole("tab", { name: /DES.*Demo/ })).toBeFocused();
+  if (info.project.name === "375px") {
+    const selector = page.getByRole("combobox", { name: "Chọn thuật toán" });
+    await selector.selectOption("des");
+    await expect(selector).toHaveValue("des");
+  } else {
+    const des = page.getByRole("tab", { name: /DES.*Demo/ });
+    await page.getByRole("tab", { name: /Caesar/ }).focus();
+    await page.keyboard.press("End");
+    await expect(des).toBeFocused();
+    await expect(des).toHaveAttribute("aria-selected", "false");
+    await page.keyboard.press("Enter");
+    await expect(des).toHaveAttribute("aria-selected", "true");
+  }
   await expect(page.getByLabel("Khóa DES")).toBeVisible();
   await page.getByRole("radio", { name: /Mã hóa/ }).focus();
   await page.keyboard.press("ArrowRight");

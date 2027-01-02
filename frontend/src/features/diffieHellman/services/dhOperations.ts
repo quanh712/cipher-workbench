@@ -125,23 +125,40 @@ export const dhOperations = {
   keypair(
     input: { q: Decimal; alpha: Decimal; privateKey?: Decimal },
     signal: AbortSignal,
+    side?: "A" | "B",
   ): Promise<DhKeypairResponse> {
-    return postDh("keypair", input, signal, (v) => {
-      shape(v, ["success", "privateKey", "publicKey", "steps"]);
-      if (!decimal(v.privateKey) || !decimal(v.publicKey)) invalid();
-      steps(v.steps);
-      return v as unknown as DhKeypairResponse;
-    });
+    return postDh(
+      "keypair",
+      input,
+      signal,
+      (v) => {
+        shape(v, ["success", "privateKey", "publicKey", "steps"]);
+        if (!decimal(v.privateKey) || !decimal(v.publicKey)) invalid();
+        steps(v.steps);
+        return v as unknown as DhKeypairResponse;
+      },
+      side,
+    );
   },
-  sharedSecret(input: SharedRequest, signal: AbortSignal): Promise<DhSharedSecretResponse> {
-    return postDh("shared-secret", input, signal, (v) => {
-      shape(v, ["success", "sharedKey", "steps"]);
-      if (!decimal(v.sharedKey)) invalid();
-      steps(v.steps);
-      return v as unknown as DhSharedSecretResponse;
-    });
+  sharedSecret(
+    input: SharedRequest,
+    signal: AbortSignal,
+    side?: "A" | "B",
+  ): Promise<DhSharedSecretResponse> {
+    return postDh(
+      "shared-secret",
+      input,
+      signal,
+      (v) => {
+        shape(v, ["success", "sharedKey", "steps"]);
+        if (!decimal(v.sharedKey)) invalid();
+        steps(v.steps);
+        return v as unknown as DhSharedSecretResponse;
+      },
+      side,
+    );
   },
-  caesar(input: CaesarRequest, signal: AbortSignal): Promise<DhCaesarResponse> {
+  caesar(input: CaesarRequest, signal: AbortSignal, side?: "A" | "B"): Promise<DhCaesarResponse> {
     let payload: Record<string, unknown> | FormData = input;
     if (input.file) {
       const form = new FormData();
@@ -152,33 +169,39 @@ export const dhOperations = {
       form.set("action", input.action);
       payload = form;
     }
-    return postDh("caesar", payload, signal, (v) => {
-      shape(v, [
-        "success",
-        "sharedKey",
-        "shift",
-        "result",
-        ...(Object.hasOwn(v, "warning") ? ["warning"] : []),
-      ]);
-      if (
-        !decimal(v.sharedKey) ||
-        !decimal(v.shift) ||
-        BigInt(v.shift) > 25n ||
-        typeof v.result !== "string"
-      )
-        invalid();
-      if (Object.hasOwn(v, "warning")) {
-        const w = obj(v.warning);
-        shape(w, ["code", "message"]);
+    return postDh(
+      "caesar",
+      payload,
+      signal,
+      (v) => {
+        shape(v, [
+          "success",
+          "sharedKey",
+          "shift",
+          "result",
+          ...(Object.hasOwn(v, "warning") ? ["warning"] : []),
+        ]);
         if (
-          w.code !== "SHIFT_ZERO" ||
-          typeof w.message !== "string" ||
-          !w.message.trim() ||
-          v.shift !== "0"
+          !decimal(v.sharedKey) ||
+          !decimal(v.shift) ||
+          BigInt(v.shift) > 25n ||
+          typeof v.result !== "string"
         )
           invalid();
-      }
-      return v as unknown as DhCaesarResponse;
-    });
+        if (Object.hasOwn(v, "warning")) {
+          const w = obj(v.warning);
+          shape(w, ["code", "message"]);
+          if (
+            w.code !== "SHIFT_ZERO" ||
+            typeof w.message !== "string" ||
+            !w.message.trim() ||
+            v.shift !== "0"
+          )
+            invalid();
+        }
+        return v as unknown as DhCaesarResponse;
+      },
+      side,
+    );
   },
 };

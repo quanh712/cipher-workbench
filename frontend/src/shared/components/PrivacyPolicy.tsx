@@ -1,7 +1,28 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./PrivacyPolicy.css";
 
 const policyHash = "#chinh-sach-bao-mat";
+
+function openPrivacyPolicy(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (window.location.hash !== policyHash)
+    window.history.pushState({ policyDialog: true }, "", policyHash);
+  window.dispatchEvent(new Event("open-privacy-policy"));
+}
+
+export function PrivacyPolicyLink() {
+  return (
+    <a
+      href={policyHash}
+      onClick={openPrivacyPolicy}
+      aria-haspopup="dialog"
+      aria-label="Đọc chính sách bảo mật"
+    >
+      Chính sách bảo mật
+    </a>
+  );
+}
 
 export function PrivacyPolicy() {
   const [open, setOpen] = useState(
@@ -12,7 +33,11 @@ export function PrivacyPolicy() {
   useEffect(() => {
     const update = () => setOpen(window.location.hash === policyHash);
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener("open-privacy-policy", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("open-privacy-policy", update);
+    };
   }, []);
   // Establish the native modal/focus state before the browser can process the
   // next keyboard event (notably Escape immediately after opening the link).
@@ -33,6 +58,10 @@ export function PrivacyPolicy() {
     };
   }, [open]);
   function close() {
+    if (window.location.hash === policyHash && window.history.state?.policyDialog) {
+      window.history.back();
+      return;
+    }
     if (window.location.hash === policyHash)
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     setOpen(false);
@@ -41,16 +70,7 @@ export function PrivacyPolicy() {
     <>
       <footer className="site-footer">
         <span>Cipher Workbench</span>
-        <a
-          ref={trigger}
-          href={policyHash}
-          aria-haspopup="dialog"
-          onClick={(event) => {
-            event.preventDefault();
-            if (window.location.hash !== policyHash) window.history.pushState(null, "", policyHash);
-            setOpen(true);
-          }}
-        >
+        <a ref={trigger} href={policyHash} aria-haspopup="dialog" onClick={openPrivacyPolicy}>
           Chính sách bảo mật
         </a>
       </footer>

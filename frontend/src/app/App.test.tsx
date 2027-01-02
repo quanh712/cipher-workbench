@@ -144,12 +144,16 @@ describe("Cipher Workbench", () => {
     const caesar = screen.getByRole("tab", { name: /Caesar/ });
     caesar.focus();
     await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: /Vigenère/ })).toHaveFocus();
+    expect(caesar).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{Enter}");
 
     expect(screen.getByRole("tab", { name: /Vigenère/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("textbox", { name: "Khóa Vigenère" })).toBeInTheDocument();
 
     await user.keyboard("{End}");
     expect(screen.getByRole("tab", { name: /Hệ mã hàng/ })).toHaveFocus();
+    await user.keyboard(" ");
     expect(screen.getByRole("textbox", { name: "Khóa cột" })).toBeInTheDocument();
   });
 

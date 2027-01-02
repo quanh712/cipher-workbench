@@ -169,7 +169,11 @@ export function useDhPractice(cipher: DiffieHellmanController, side: DhSide) {
           const field = fieldFor(side);
           const privateKey = value(cipher.draft[field]);
           check(["q", "alpha", ...(privateKey ? [field] : [])]);
-          return dhOperations.keypair({ q, alpha, ...(privateKey ? { privateKey } : {}) }, signal);
+          return dhOperations.keypair(
+            { q, alpha, ...(privateKey ? { privateKey } : {}) },
+            signal,
+            side,
+          );
         },
         (response) => {
           const draft = { ...cipher.draft, [fieldFor(side)]: response.privateKey };
@@ -192,7 +196,7 @@ export function useDhPractice(cipher: DiffieHellmanController, side: DhSide) {
               "Tạo cặp khóa cho cả A và B hoặc thiết lập bí mật chung phía trên.",
               "INVALID_INPUT",
             );
-          return dhOperations.sharedSecret(sharedInput, signal);
+          return dhOperations.sharedSecret(sharedInput, signal, side);
         },
         (response) =>
           setState((previous) => ({

@@ -42,13 +42,20 @@ it("disables bulk deletion when browser history is empty", async () => {
   await userEvent.click(button);
   expect(window.confirm).not.toHaveBeenCalled();
 });
-it("clears browser history", async () => {
+it("clears browser history and retires the confirmation when another tab adds a row", async () => {
   appendBrowserHistory({ ...row, createdAt: new Date().toISOString() });
   render(<HistoryWorkspace />);
   await screen.findByText("Thành công");
   await userEvent.click(screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" }));
   expect(await screen.findByText("Chưa có lịch sử thao tác.")).toBeVisible();
   expect(screen.getByRole("button", { name: "Xóa toàn bộ lịch sử" })).toBeDisabled();
+  expect(screen.getByText("Đã xóa toàn bộ lịch sử.")).toBeVisible();
+  act(() => {
+    appendBrowserHistory({ ...row, id: 2, createdAt: new Date().toISOString() });
+    window.dispatchEvent(new StorageEvent("storage", { key: HISTORY_KEY }));
+  });
+  expect(screen.getByText("Thành công")).toBeVisible();
+  expect(screen.queryByText("Đã xóa toàn bộ lịch sử.")).not.toBeInTheDocument();
 });
 it("removes stale rows while the history screen remains open", async () => {
   vi.useFakeTimers();

@@ -1,5 +1,5 @@
 import { beforeEach as beforeWorkspaceTest } from "vitest";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { useCaesarCipher } from "../features/caesar/hooks/useCaesarCipher";
@@ -159,4 +159,22 @@ it("does not ask to overwrite a restored key after the user has cleared it", () 
   fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
   expect(window.confirm).not.toHaveBeenCalled();
   expect(key()).toHaveValue("3");
+});
+
+it("restores both input drafts when navigating after reusing a result", async () => {
+  vi.spyOn(caesarApi, "processText").mockResolvedValue({ success: true, result: "Khoor Zruog" });
+  render(<App />);
+  const input = () => screen.getByRole("textbox", { name: "Nội dung đầu vào" });
+  fireEvent.click(screen.getByRole("button", { name: "Tạo ví dụ" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mã hóa" }));
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Dùng để giải mã" })).toBeEnabled(),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Dùng để giải mã" }));
+  expect(input()).toHaveValue("Khoor Zruog");
+  fireEvent.input(input(), { target: { value: "Edited" } });
+  await act(async () => window.history.back());
+  await waitFor(() => expect(input()).toHaveValue("Hello World"));
+  await act(async () => window.history.forward());
+  await waitFor(() => expect(input()).toHaveValue("Edited"));
 });

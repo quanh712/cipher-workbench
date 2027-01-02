@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CipherMode, InputType, NoticeState } from "../../../shared/types/cipher";
-import { readTextFile, validateTextFile } from "../../../shared/utils/textFileValidation";
+import {
+  FILE_READ_ERROR,
+  readTextFile,
+  validateTextFile,
+} from "../../../shared/utils/textFileValidation";
 import { saveBlob } from "../../../shared/utils/download";
 import { dhOperations, type DhCaesarResponse } from "../services/dhOperations";
 import { DiffieHellmanGatewayError } from "../services/diffieHellmanGateway";
@@ -114,11 +118,9 @@ export function useDhCaesar(
     setReading(true);
     try {
       const content = await readTextFile(next);
-      if (mounted.current && version === fileRevision.current)
-        setFileText(content.replace(/^\uFEFF/, ""));
+      if (mounted.current && version === fileRevision.current) setFileText(content);
     } catch {
-      if (mounted.current && version === fileRevision.current)
-        setFileError("Không thể đọc file. Vui lòng chọn lại.");
+      if (mounted.current && version === fileRevision.current) setFileError(FILE_READ_ERROR);
     } finally {
       if (mounted.current && version === fileRevision.current) setReading(false);
     }
@@ -161,6 +163,7 @@ export function useDhCaesar(
             ...(inputType === "text" ? { data: text } : { file: file! }),
           },
           signal,
+          side,
         ),
       );
       if (!response || !mounted.current || version !== revision.current) return;

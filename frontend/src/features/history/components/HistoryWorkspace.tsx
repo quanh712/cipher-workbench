@@ -71,6 +71,7 @@ export function HistoryWorkspace({
   function refresh() {
     const next = readBrowserHistory();
     setRows(next);
+    if (next.length) setDeleteMessage("");
     setSelected((id) =>
       next.some((row) => row.id === id && (row.operation === "sign" || row.operation === "verify"))
         ? id
@@ -255,6 +256,8 @@ export function HistoryWorkspace({
                       ? "Lịch sử Diffie–Hellman"
                       : "Lịch sử chung"}
                 </span>
+                {item.cipher === "diffie-hellman" &&
+                  (item.dhSide === "A" || item.dhSide === "B") && <span>Bên {item.dhSide}</span>}
                 <time dateTime={item.createdAt}>{timeLabel(item.createdAt)}</time>
               </div>
               {(item.operation === "sign" || item.operation === "verify") && (
@@ -279,13 +282,17 @@ export function HistoryWorkspace({
                         item.operation &&
                         item.operation in dhHistoryOperations
                       ? "Thông tin thao tác"
-                      : item.source === "text"
-                        ? "Văn bản"
-                        : item.responseMode === "file"
-                          ? "Tải file"
-                          : item.responseMode === "content"
-                            ? "Xem trước file"
-                            : "File"}
+                      : item.cipher === "rsa" && item.rsaInput === "number"
+                        ? "Số nguyên"
+                        : item.source === "text"
+                          ? item.cipher === "rsa" && item.rsaInput !== "text"
+                            ? "Dữ liệu RSA"
+                            : "Văn bản"
+                          : item.responseMode === "file"
+                            ? "Tải file"
+                            : item.responseMode === "content"
+                              ? "Xem trước file"
+                              : "File"}
                 </span>
                 {!(
                   item.cipher === "diffie-hellman" &&

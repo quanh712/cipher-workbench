@@ -11,7 +11,11 @@ import type { DesCipherController } from "../hooks/useDesCipher";
 import { DesKeyInput } from "./DesKeyInput";
 import { DesResultPanel } from "./DesResultPanel";
 import { KeyAlignedColumns } from "../../../shared/components/KeyAlignedColumns";
-import { readTextFile, validateTextFile } from "../../../shared/utils/textFileValidation";
+import {
+  FILE_READ_ERROR,
+  readTextFile,
+  validateTextFile,
+} from "../../../shared/utils/textFileValidation";
 
 export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
   const workspace = useRef<HTMLDivElement>(null);
@@ -35,7 +39,7 @@ export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
           setFilePreview({
             file,
             text: "",
-            error: "Không thể đọc nội dung file để xem trước.",
+            error: FILE_READ_ERROR,
           });
       },
     );
@@ -207,10 +211,15 @@ export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
             ariaLabel="Đầu vào DES"
             textAriaLabel="Nội dung đầu vào DES"
             error={
-              cipher.fieldErrors.input ?? cipher.fieldErrors.file ?? currentPreview?.error ?? null
+              cipher.fieldErrors.input ??
+              cipher.fieldErrors.file ??
+              (cipher.inputType === "file" ? currentPreview?.error : null) ??
+              null
             }
             disabled={cipher.isBusy}
-            isReadingFile={Boolean(canPreviewFile && !currentPreview)}
+            isReadingFile={Boolean(
+              cipher.inputType === "file" && canPreviewFile && !currentPreview,
+            )}
             onInputTypeChange={cipher.setInputType}
             onTextChange={cipher.setText}
             onFileChange={(file) => {
@@ -241,7 +250,14 @@ export function DesWorkspace({ cipher }: { cipher: DesCipherController }) {
             <button
               className="button button--primary"
               type="button"
-              disabled={!cipher.canSubmit}
+              disabled={
+                !cipher.canSubmit ||
+                Boolean(
+                  cipher.inputType === "file" &&
+                  canPreviewFile &&
+                  (!currentPreview || currentPreview.error),
+                )
+              }
               onClick={submit}
             >
               {cipher.isBusy ? "Đang xử lý…" : cipher.mode === "encrypt" ? "Mã hóa" : "Giải mã"}

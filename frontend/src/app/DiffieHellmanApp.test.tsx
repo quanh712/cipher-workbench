@@ -43,6 +43,9 @@ describe("Diffie–Hellman app registration", () => {
     screen.getByRole("tab", { name: /Caesar/ }).focus();
     await user.keyboard("{End}");
     expect(tab).toHaveFocus();
+    expect(tab).toHaveAttribute("aria-selected", "false");
+    await user.keyboard("{Enter}");
+    expect(tab).toHaveFocus();
     expect(tab).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel", { name: /Diffie–Hellman/ })).toBeVisible();
     expect(await screen.findByRole("button", { name: "Thiết lập bí mật chung" })).toBeDisabled();

@@ -109,13 +109,16 @@ export function useRsaCipher(gateway: RsaGateway | null, active: boolean) {
         setStatuses((previous) => ({ ...previous, [task]: "success" }));
       } catch (error) {
         if (!isCurrent()) return;
-        setTaskErrors((previous) => ({
-          ...previous,
-          [task]:
-            error instanceof RsaGatewayError
-              ? error.message
-              : "Không thể xử lý yêu cầu. Vui lòng thử lại.",
-        }));
+        if (task === "key" && error instanceof RsaGatewayError && error.field) {
+          setFieldErrors({ [error.field]: error.message });
+        } else
+          setTaskErrors((previous) => ({
+            ...previous,
+            [task]:
+              error instanceof RsaGatewayError
+                ? error.message
+                : "Không thể xử lý yêu cầu. Vui lòng thử lại.",
+          }));
         setStatuses((previous) => ({ ...previous, [task]: "error" }));
       } finally {
         if (version === versions.current[task]) delete controllers.current[task];

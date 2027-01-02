@@ -16,8 +16,12 @@ describe("useCaesarCipher", () => {
     const secondRead = createDeferred<string>();
     const firstFile = new File(["first"], "first.txt", { type: "text/plain" });
     const secondFile = new File(["second"], "second.txt", { type: "text/plain" });
-    Object.defineProperty(firstFile, "text", { value: () => firstRead.promise });
-    Object.defineProperty(secondFile, "text", { value: () => secondRead.promise });
+    Object.defineProperty(firstFile, "arrayBuffer", {
+      value: async () => new TextEncoder().encode(await firstRead.promise).buffer,
+    });
+    Object.defineProperty(secondFile, "arrayBuffer", {
+      value: async () => new TextEncoder().encode(await secondRead.promise).buffer,
+    });
     const { result } = renderHook(() => useCaesarCipher());
 
     let firstOperation!: Promise<void>;
@@ -41,4 +45,22 @@ describe("useCaesarCipher", () => {
     expect(result.current.file?.name).toBe("second.txt");
     expect(result.current.fileText).toBe("second content");
   });
+});
+
+it("rejects malformed UTF-8 before submitting and recovers on file replacement", async () => {
+  const { result } = renderHook(() => useCaesarCipher());
+  act(() => {
+    result.current.setInputType("file");
+    result.current.setKey("3");
+  });
+  await act(async () =>
+    result.current.setFile(new File([new Uint8Array([65, 233, 67])], "bad.txt")),
+  );
+  expect(result.current.inputError).toContain("UTF-8");
+  expect(result.current.fileText).toBe("");
+  expect(result.current.canSubmit).toBe(false);
+  await act(async () => result.current.setFile(new File(["AéC"], "ok.txt")));
+  expect(result.current.inputError).toBeNull();
+  expect(result.current.fileText).toBe("AéC");
+  expect(result.current.canSubmit).toBe(true);
 });

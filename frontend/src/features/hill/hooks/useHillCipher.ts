@@ -48,6 +48,7 @@ const KEY_ERRORS = new Set(["E03", "E04", "E08", "E09"]);
 
 export function useHillCipher(gateway: HillGateway, active: boolean) {
   const [mode, setModeState] = useState<CipherMode>("encrypt");
+  const [seedSource, setSeedSource] = useState("");
   const [text, setTextState] = useState("");
   const [inputType, setInputTypeState] = useState<InputType>("text");
   const [file, setFile] = useState<File | null>(null);
@@ -168,6 +169,7 @@ export function useHillCipher(gateway: HillGateway, active: boolean) {
   function setText(next: string) {
     if (isBusy) return false;
     fileVersion.current += 1;
+    setSeedSource("");
     setTextState(next);
     clearResult();
     return true;
@@ -374,6 +376,7 @@ export function useHillCipher(gateway: HillGateway, active: boolean) {
   function loadExample() {
     if (isBusy) return;
     setModeState("encrypt");
+    setSeedSource("");
     setTextState("HELP");
     setInputTypeState("text");
     setFile(null);
@@ -393,6 +396,7 @@ export function useHillCipher(gateway: HillGateway, active: boolean) {
     fileVersion.current += 1;
     analyzedFingerprint.current = null;
     setModeState("encrypt");
+    setSeedSource("");
     setTextState("");
     setInputTypeState("text");
     setFile(null);
@@ -409,7 +413,8 @@ export function useHillCipher(gateway: HillGateway, active: boolean) {
     clearResult();
   }
 
-  function seedText(next: string) {
+  function seedText(next: string, source: string) {
+    setSeedSource(source);
     setTextState(next);
   }
 
@@ -460,6 +465,7 @@ export function useHillCipher(gateway: HillGateway, active: boolean) {
     loadExample,
     clearResult,
     resetAll,
+    seedSource,
     seedText,
   };
 }

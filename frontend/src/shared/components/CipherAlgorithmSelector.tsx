@@ -49,7 +49,6 @@ export function CipherAlgorithmSelector({
     if (nextIndex === null) return;
 
     event.preventDefault();
-    onChange(cipherAlgorithms[nextIndex].value);
     buttonRefs.current[nextIndex]?.focus();
   }
 

@@ -57,7 +57,7 @@ async function post(
   }
   if (!response.ok || body.success !== true) {
     if (body.success === false && typeof body.message === "string" && body.message.trim()) {
-      throw new RsaGatewayError(body.message);
+      throw new RsaGatewayError(body.message, body.field);
     }
     throw new RsaGatewayError(INVALID_RESPONSE);
   }

@@ -47,7 +47,9 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
 
   return (
     <ConfirmWorkspace
-      hasDraft={Boolean(cipher.file || cipher.text || cipher.result || cipher.key)}
+      hasDraft={Boolean(
+        cipher.hasOtherDraft || cipher.file || cipher.text || cipher.result || cipher.key,
+      )}
       className="cipher-workspace"
     >
       <CipherIntro
@@ -79,6 +81,7 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
             text={cipher.text}
             file={cipher.file}
             fileText={cipher.fileText}
+            isReadingFile={cipher.isReadingFile}
             error={cipher.inputError}
             disabled={cipher.isLoading}
             onInputTypeChange={cipher.setInputType}
@@ -116,10 +119,7 @@ export function CaesarWorkspace({ cipher }: CaesarWorkspaceProps) {
           onClear={() => {
             const output = cipher.result?.text ?? "";
             const mode = cipher.mode === "encrypt" ? "decrypt" : "encrypt";
-            cipher.setInputType("text");
-            cipher.setText(output);
-            cipher.setMode(mode);
-            cipher.clearResult();
+            cipher.setMode(mode, output);
           }}
           onDownload={cipher.downloadResult}
         />

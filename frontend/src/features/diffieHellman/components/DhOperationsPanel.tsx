@@ -1,3 +1,4 @@
+import { useBeforeUnload } from "../../../shared/hooks/useBeforeUnload";
 import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { useState } from "react";
 import { CipherInputPanel } from "../../../shared/components/CipherInputPanel";
@@ -127,6 +128,7 @@ export function DhOperationsPanel({ cipher }: { cipher: DiffieHellmanController 
   const [side, setSide] = useState<DhSide>("A");
   const practice = useDhPractice(cipher, side);
   const caesar = useDhCaesar(cipher, side, practice.shared[side] ?? null);
+  useBeforeUnload(Boolean(caesar.text || caesar.file || caesar.result));
   function changeSide(next: DhSide) {
     if (next === side) return;
     cipher.cancelSupplemental();

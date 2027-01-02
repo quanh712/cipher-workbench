@@ -18,7 +18,9 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: "VITE_ENABLE_DES_DEMO=false npm run dev -- --host 127.0.0.1 --port 4177",
+      // The disabled fixture runs alongside the demo in the same Vite project.
+      command:
+        "VITE_ENABLE_DES_DEMO=false npm run dev -- --host 127.0.0.1 --port 4177 --bypass-lock",
       url: "http://127.0.0.1:4177",
       reuseExistingServer: false,
       timeout: 30_000,

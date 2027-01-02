@@ -61,12 +61,8 @@ export function useRsaSignature(
   enabled = true,
   verification?: VerificationDraft,
 ) {
-  const [state, setState] = useState(() => ({
-    ...emptyState(cipher, enabled),
-    ...(verification
-      ? { mode: "verify" as const, message: verification.m, signature: verification.signature }
-      : {}),
-  }));
+  const [state, setState] = useState(() => emptyState(cipher, enabled));
+  const [applied, setApplied] = useState<VerificationDraft>();
   const request = useRef<AbortController | null>(null);
   const current = useRef("");
   const fingerprint = keyFingerprint(cipher);
@@ -96,7 +92,15 @@ export function useRsaSignature(
     });
   }
   // Invalidate dependent results before rendering shared-key edits.
-  if (state.resetVersion !== cipher.resetVersion) {
+  if (verification && verification !== applied) {
+    setApplied(verification);
+    setState({
+      ...emptyState(cipher, enabled),
+      mode: "verify",
+      message: verification.m,
+      signature: verification.signature,
+    });
+  } else if (state.resetVersion !== cipher.resetVersion) {
     setState(emptyState(cipher, enabled));
   } else if (state.keyFingerprint !== fingerprint) {
     setState({

@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { CipherApiError } from "../../../shared/services/cipherApi";
 import type { CipherMode, InputType, NoticeState } from "../../../shared/types/cipher";
 import { saveBlob } from "../../../shared/utils/download";
-import { MAX_TEXT_FILE_BYTES, readTextFile } from "../../../shared/utils/textFileValidation";
+import { useModeDraft } from "../../../shared/hooks/useModeDraft";
+import { useTextFile } from "../../../shared/hooks/useTextFile";
 import { vigenereApi } from "../services/vigenereApi";
 import type { ProcessingStatus, VigenereResultSnapshot } from "../types/cipher";
 import { validateVigenereInput, validateVigenereKey } from "../utils/validation";
@@ -17,22 +18,28 @@ export function useVigenereCipher() {
   const [mode, setModeState] = useState<CipherMode>("encrypt");
   const [inputType, setInputTypeState] = useState<InputType>("text");
   const [text, setTextState] = useState("");
-  const [file, setFileState] = useState<File | null>(null);
-  const [fileText, setFileText] = useState("");
+  const { file, fileText, reading, error, selectFile } = useTextFile();
+  const isReadingFile = inputType === "file" && reading;
   const [key, setKeyState] = useState("");
   const [result, setResult] = useState<VigenereResultSnapshot | null>(null);
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [processingStatus, setProcessingStatus] = useState<ProcessingStatus>("idle");
-  const fileReadVersion = useRef(0);
+  const { hasOtherDraft, switchDraft, resetModeDraft } = useModeDraft({
+    text,
+    inputType,
+    file,
+    key,
+  });
   const requestInFlight = useRef(false);
 
-  const inputError = useMemo(
+  const validationError = useMemo(
     () => validateVigenereInput(inputType, text, file),
     [file, inputType, text],
   );
+  const inputError = validationError ?? (inputType === "file" ? error : null);
   const keyError = useMemo(() => validateVigenereKey(key), [key]);
-  const canSubmit = !isLoading && !inputError && !keyError;
+  const canSubmit = !isReadingFile && !isLoading && !inputError && !keyError;
 
   function clearDerivedState() {
     setResult(null);
@@ -40,8 +47,15 @@ export function useVigenereCipher() {
     setNotice(null);
   }
 
-  function setMode(nextMode: CipherMode) {
+  function setMode(nextMode: CipherMode, output?: string) {
     if (isLoading || nextMode === mode) return;
+    const draft = switchDraft(output);
+    if (draft) {
+      setTextState(draft.text);
+      setInputTypeState(draft.inputType);
+      setKeyState(draft.key);
+      void selectFile(draft.file);
+    }
     setModeState(nextMode);
     clearDerivedState();
   }
@@ -66,24 +80,8 @@ export function useVigenereCipher() {
 
   async function setFile(nextFile: File | null) {
     if (isLoading) return;
-    const readVersion = ++fileReadVersion.current;
-    setFileState(nextFile);
-    setFileText("");
     clearDerivedState();
-
-    const canRead =
-      nextFile &&
-      /\.txt$/i.test(nextFile.name) &&
-      nextFile.size > 0 &&
-      nextFile.size <= MAX_TEXT_FILE_BYTES;
-    if (!canRead) return;
-
-    try {
-      const content = await readTextFile(nextFile);
-      if (fileReadVersion.current === readVersion) setFileText(content.replace(/^\uFEFF/, ""));
-    } catch {
-      if (fileReadVersion.current === readVersion) setFileText("");
-    }
+    await selectFile(nextFile);
   }
 
   async function processCipher() {
@@ -103,17 +101,7 @@ export function useVigenereCipher() {
     setNotice(null);
 
     try {
-      let snapshotSource = snapshotText;
-      if (snapshotInputType === "file") {
-        snapshotSource = snapshotFileText;
-        if (snapshotSource.length === 0) {
-          try {
-            snapshotSource = (await readTextFile(snapshotFile!)).replace(/^\uFEFF/, "");
-          } catch {
-            snapshotSource = "";
-          }
-        }
-      }
+      const snapshotSource = snapshotInputType === "file" ? snapshotFileText : snapshotText;
       const response =
         snapshotInputType === "text"
           ? await vigenereApi.processText(snapshotMode, snapshotText, snapshotKey)
@@ -178,16 +166,14 @@ export function useVigenereCipher() {
     if (isLoading) return;
     if (inputType === "text") setTextState("");
     else {
-      fileReadVersion.current += 1;
-      setFileState(null);
-      setFileText("");
+      void selectFile(null);
     }
     clearDerivedState();
   }
 
   function loadExample() {
     if (isLoading) return;
-    fileReadVersion.current += 1;
+    void selectFile(null);
     setInputTypeState("text");
     setTextState("Attack at dawn!");
     setKeyState("LEMON");
@@ -200,12 +186,11 @@ export function useVigenereCipher() {
 
   function resetAll() {
     if (isLoading) return;
-    fileReadVersion.current += 1;
+    resetModeDraft();
+    void selectFile(null);
     setModeState("encrypt");
     setInputTypeState("text");
     setTextState("");
-    setFileState(null);
-    setFileText("");
     setKeyState("");
     clearDerivedState();
   }
@@ -228,6 +213,8 @@ export function useVigenereCipher() {
     isLoading,
     processingStatus,
     inputError,
+    isReadingFile,
+    hasOtherDraft,
     keyError,
     canSubmit,
     processCipher,

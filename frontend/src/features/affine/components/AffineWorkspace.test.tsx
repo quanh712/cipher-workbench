@@ -78,11 +78,11 @@ describe("AffineWorkspace", () => {
     const user = userEvent.setup();
     let resolveRead!: (value: string) => void;
     const file = new File(["placeholder"], "message.txt", { type: "text/plain" });
-    Object.defineProperty(file, "text", {
+    Object.defineProperty(file, "arrayBuffer", {
       value: () =>
         new Promise<string>((resolve) => {
           resolveRead = resolve;
-        }),
+        }).then((text) => new TextEncoder().encode(text).buffer),
     });
     render(<Harness gateway={createAffineGateway()} />);
 

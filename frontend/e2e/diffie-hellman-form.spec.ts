@@ -165,18 +165,32 @@ for (const theme of ["light", "dark"] as const) {
     }, theme);
     const caesar = page.getByRole("tab", { name: /Caesar/ });
     const dh = page.getByRole("tab", { name: /Diffie–Hellman/ });
-    await caesar.focus();
-    await caesar.press("End");
-    await expect(dh).toBeFocused();
-    await expect(dh).toHaveAttribute("aria-selected", "true");
-    await dh.press("ArrowRight");
-    await expect(caesar).toBeFocused();
-    await caesar.press("ArrowLeft");
-    await expect(dh).toBeFocused();
-    await dh.press("Home");
-    await expect(caesar).toBeFocused();
-    await caesar.press("End");
-    await expect(dh).toBeFocused();
+    const mobile = testInfo.project.name === "375px";
+    const selector = page.getByRole("combobox", { name: "Chọn thuật toán" });
+    async function chooseDh() {
+      if (mobile) await selector.selectOption("diffie-hellman");
+      else await dh.click();
+    }
+    if (mobile) {
+      await chooseDh();
+      await expect(selector).toHaveValue("diffie-hellman");
+    } else {
+      await caesar.focus();
+      await caesar.press("End");
+      await expect(dh).toBeFocused();
+      await expect(dh).toHaveAttribute("aria-selected", "false");
+      await dh.press("Enter");
+      await expect(dh).toHaveAttribute("aria-selected", "true");
+      await dh.press("ArrowRight");
+      await expect(caesar).toBeFocused();
+      await caesar.press("ArrowLeft");
+      await expect(dh).toBeFocused();
+      await dh.press("Home");
+      await expect(caesar).toBeFocused();
+      await caesar.press("End");
+      await expect(dh).toBeFocused();
+      await expect(dh).toHaveAttribute("aria-selected", "true");
+    }
     await page.getByRole("button", { name: "Tạo ví dụ", exact: true }).click();
     const q = page.getByRole("textbox", { name: "Số nguyên tố q" });
     await q.fill(" 00023 ");
@@ -184,10 +198,12 @@ for (const theme of ["light", "dark"] as const) {
     const analysis = page.getByRole("region", { name: "Phân tích Diffie–Hellman" });
     await expect(analysis).toBeVisible();
     await analysis.locator("summary").first().click();
-    await caesar.click();
-    await dh.click();
+    if (mobile) await selector.selectOption("caesar");
+    else await caesar.click();
+    await expect(analysis).toBeHidden();
+    await chooseDh();
     await expect(q).toHaveValue(" 00023 ");
-    await expect(analysis).toHaveCount(0);
+    await expect(analysis).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath("app-dh.png"),
       fullPage: true,
@@ -196,9 +212,11 @@ for (const theme of ["light", "dark"] as const) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
-    await page.getByRole("button", { name: "Làm mới", exact: true }).click();
-    await expect(caesar).toHaveAttribute("aria-selected", "true");
-    await dh.click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Đặt lại tất cả", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Chọn thuật toán để bắt đầu" })).toBeVisible();
+    await chooseDh();
+    await expect(analysis).toHaveCount(0);
     await expect(q).toHaveValue("");
     await expect(page.getByRole("textbox", { name: "Căn nguyên thủy α" })).toHaveValue("");
     await expect(page.getByRole("textbox", { name: "Số mũ riêng X_A" })).toHaveValue("");

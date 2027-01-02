@@ -7,7 +7,7 @@ export function useLinkedMode<
     mode: CipherMode;
     isLoading?: boolean;
     isBusy?: boolean;
-    setMode: (mode: CipherMode) => void;
+    setMode: (mode: CipherMode, output?: string) => void;
     resetAll: () => void;
     loadExample: () => void;
   },
@@ -28,8 +28,8 @@ export function useLinkedMode<
   return {
     ...controller,
     resetDraft: controller.resetAll,
-    setMode(next: CipherMode) {
-      controller.setMode(next);
+    setMode(next: CipherMode, output?: string) {
+      controller.setMode(next, output);
       navigate(next);
     },
     resetAll() {

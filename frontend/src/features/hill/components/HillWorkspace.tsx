@@ -643,6 +643,19 @@ export function HillWorkspace({ cipher }: { cipher: Controller }) {
       </div>
       <KeyAlignedColumns>
         <div className="workspace__input-column">
+          {cipher.seedSource && cipher.inputType === "text" && (
+            <div className="helper-row">
+              <span>Đã chép văn bản từ {cipher.seedSource}.</span>
+              <button
+                type="button"
+                className="button button--secondary"
+                disabled={cipher.isBusy}
+                onClick={cipher.clearInput}
+              >
+                Bỏ bản sao
+              </button>
+            </div>
+          )}
           <InputPanel cipher={cipher} />
           <KeyPanel cipher={cipher} />
           <label className="hill-strip">

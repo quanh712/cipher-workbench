@@ -4,7 +4,7 @@ import type { HistoryFilters } from "../features/history/components/HistoryWorks
 import { useWorkspaceNavigation } from "./useWorkspaceNavigation";
 import { WorkspaceErrorBoundary } from "../shared/components/WorkspaceErrorBoundary";
 import { useBeforeUnload } from "../shared/hooks/useBeforeUnload";
-import { PrivacyPolicy } from "../shared/components/PrivacyPolicy";
+import { PrivacyPolicy, PrivacyPolicyLink } from "../shared/components/PrivacyPolicy";
 import { getHistoryStorageWarning } from "../features/history/services/browserHistory";
 import { useDiffieHellman } from "../features/diffieHellman/hooks/useDiffieHellman";
 import type { DiffieHellmanGateway } from "../features/diffieHellman/services/diffieHellmanGateway";
@@ -12,7 +12,7 @@ import { deferredDesApi, deferredRsaApi } from "./deferredGateways";
 import { useDesCipher } from "../features/des/hooks/useDesCipher";
 import { useRsaCipher } from "../features/rsa/hooks/useRsaCipher";
 import { createDesDemoGateway } from "../features/des/demo/createDesDemoGateway";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useAffineCipher } from "../features/affine/hooks/useAffineCipher";
 import { affineApi } from "../features/affine/services/affineApi";
 import { CaesarWorkspace } from "../features/caesar/components/CaesarWorkspace";
@@ -78,6 +78,11 @@ const desGateway =
 export function App({
   diffieHellmanGateway = null,
 }: { diffieHellmanGateway?: DiffieHellmanGateway | null } = {}) {
+  // Prerendered controls must not accept choices before hydration attaches handlers.
+  useLayoutEffect(() => {
+    document.getElementById("root")?.removeAttribute("inert");
+    document.getElementById("app-loading")?.remove();
+  }, []);
   const [storageWarning, setStorageWarning] = useState(getHistoryStorageWarning);
   useEffect(() => {
     const update = () => setStorageWarning(getHistoryStorageWarning());
@@ -165,9 +170,12 @@ export function App({
     algorithm === "diffie-hellman" && !showHistory,
   );
   useBeforeUnload(
-    [cipher, vigenere, playfair, columnar, des].some((draft) =>
-      Boolean(draft.text || draft.file || draft.key || draft.result),
-    ) ||
+    cipher.hasOtherDraft ||
+      vigenere.hasOtherDraft ||
+      playfair.hasOtherDraft ||
+      [cipher, vigenere, playfair, columnar, des].some((draft) =>
+        Boolean(draft.text || draft.file || draft.key || draft.result),
+      ) ||
       Boolean(affine.text || affine.file || affine.a || affine.b || affine.result) ||
       Boolean(
         hill.text || hill.file || hill.keyword || hill.matrix.flat().some(Boolean) || hill.result,
@@ -185,13 +193,25 @@ export function App({
         diffieHellman.result,
       ),
   );
-  const hillOpened = useRef(algorithm === "hill");
   const [opened, setOpened] = useState<CipherAlgorithm[]>(algorithm ? [algorithm] : []);
   // A shared URL can select a lazy panel after prerender hydration.
   // Remember that visit too, so later navigation keeps its in-memory draft.
   if (algorithm && !opened.includes(algorithm)) setOpened([...opened, algorithm]);
   const [resetVersion, setResetVersion] = useState(0);
-  const [reuseVersion, setReuseVersion] = useState(0);
+  const signatureDraft = useRef<boolean>(null);
+  const returnTarget = useRef<HTMLElement | null>(null);
+  const wasHistory = useRef(showHistory);
+  useLayoutEffect(() => {
+    if (wasHistory.current && !showHistory && !verification && algorithm) {
+      const panel = document.getElementById(`algorithm-panel-${algorithm}`);
+      const target = returnTarget.current;
+      if (target && panel?.contains(target) && target.getClientRects().length) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+      } else panel?.scrollIntoView?.({ block: "start", behavior: "instant" });
+    }
+    wasHistory.current = showHistory;
+  }, [showHistory, algorithm, verification]);
   const cipherAlgorithms = getCipherAlgorithms();
   const historyAvailable = true;
   const isLoading =
@@ -222,7 +242,6 @@ export function App({
     des.resetDraft();
     rsaController.resetAll();
     diffieHellman.resetAll();
-    hillOpened.current = false;
     navigate({
       algorithm: null,
       showHistory: false,
@@ -238,14 +257,17 @@ export function App({
     setOpened((current) =>
       current.includes(nextAlgorithm) ? current : [...current, nextAlgorithm],
     );
-    if (nextAlgorithm === "hill" && !hillOpened.current) {
+    if (nextAlgorithm === "hill" && !opened.includes("hill")) {
       const drafts = { caesar: cipher, vigenere, playfair, affine, columnar, des };
       const current =
         !algorithm || algorithm === "hill" || algorithm === "rsa" || algorithm === "diffie-hellman"
           ? null
           : drafts[algorithm];
-      hill.seedText(current?.inputType === "text" ? current.text : "");
-      hillOpened.current = true;
+      if (current?.inputType === "text" && current.text)
+        hill.seedText(
+          current.text,
+          cipherAlgorithms.find((item) => item.value === algorithm)?.name ?? "bài trước",
+        );
     }
     const drafts = { caesar: cipher, vigenere, playfair, affine, columnar, hill, des };
     const nextMode =
@@ -267,7 +289,7 @@ export function App({
     des: <DesWorkspace cipher={des} />,
     rsa: (
       <RsaWorkspace
-        key={reuseVersion}
+        signatureDraftRef={signatureDraft}
         cipher={rsa}
         verification={verification}
         activeTab={rsaTab}
@@ -340,8 +362,17 @@ export function App({
       </header>
       <main className="page">
         <div className="workspace">
-          {storageWarning && (
-            <p role="alert">{storageWarning} Hãy sao chép hoặc tải kết quả để giữ lại.</p>
+          {storageWarning && !showHistory && (
+            <div className="notice notice--error storage-warning" role="alert">
+              <span>{storageWarning} Hãy sao chép hoặc tải kết quả để giữ lại.</span>
+              <button
+                type="button"
+                aria-label="Đóng cảnh báo lưu lịch sử"
+                onClick={() => setStorageWarning("")}
+              >
+                ×
+              </button>
+            </div>
           )}
           {showHistory && historyAvailable && (
             <WorkspaceErrorBoundary>
@@ -350,12 +381,23 @@ export function App({
                   initialFilters={historyFilters}
                   onFiltersChange={setHistoryFilters}
                   onReuse={(draft) => {
+                    const replacesDraft =
+                      signatureDraft.current ||
+                      Object.values(rsa.manualKey).some(Boolean) ||
+                      Object.values(rsa.results).some(Boolean) ||
+                      rsa.key;
+                    if (
+                      replacesDraft &&
+                      !window.confirm(
+                        "Dùng lại chữ ký sẽ thay nội dung chữ ký số nguyên, thay khóa nhập tay, xóa d và kết quả mã hóa, giải mã RSA. Nháp PEM vẫn được giữ. Tiếp tục?",
+                      )
+                    )
+                      return;
                     rsa.setKeySource("manual");
                     rsa.setManualKey("n", draft.n);
                     rsa.setManualKey("e", draft.e);
                     rsa.setManualKey("d", "");
-                    setVerification(draft);
-                    setReuseVersion((n) => n + 1);
+                    setVerification({ ...draft });
                     setOpened((current) =>
                       current.includes("rsa") ? current : [...current, "rsa"],
                     );
@@ -376,15 +418,7 @@ export function App({
               <InterfaceIcon name="shield" />
               <div>
                 <strong>Chỉ dùng dữ liệu và khóa thử nghiệm.</strong> Văn bản, nội dung file và khóa
-                được gửi tới máy chủ khi bạn thực hiện thao tác.{" "}
-                <a
-                  href="#chinh-sach-bao-mat"
-                  aria-haspopup="dialog"
-                  aria-label="Đọc chính sách bảo mật"
-                >
-                  Chính sách bảo mật
-                </a>
-                .
+                được gửi tới máy chủ khi bạn thực hiện thao tác. <PrivacyPolicyLink />.
               </div>
             </aside>
             <CipherAlgorithmSelector
@@ -402,6 +436,9 @@ export function App({
                 <div
                   id={`algorithm-panel-${panelAlgorithm}`}
                   key={`${panelAlgorithm}-${resetVersion}`}
+                  onFocusCapture={(event) => {
+                    if (event.target instanceof HTMLElement) returnTarget.current = event.target;
+                  }}
                   role="tabpanel"
                   aria-labelledby={`algorithm-tab-${panelAlgorithm}`}
                   hidden={algorithm !== panelAlgorithm}

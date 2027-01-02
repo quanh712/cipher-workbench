@@ -4,7 +4,7 @@ import type { RsaTab } from "../../../app/useWorkspaceNavigation";
 import { ServerWaitStatus } from "../../../shared/components/ServerWaitStatus";
 import { ConfirmWorkspace } from "../../../shared/components/ConfirmWorkspace";
 import type { VerificationDraft } from "../../history/services/signatureHistoryApi";
-import { useRef, useState } from "react";
+import { useRef, useState, useImperativeHandle, useLayoutEffect, type Ref } from "react";
 import { Notification } from "../../../shared/components/Notification";
 import type { NoticeState } from "../../../shared/types/cipher";
 import { CipherModeSelector } from "../../../shared/components/CipherModeSelector";
@@ -432,11 +432,13 @@ function TransformPanel({ cipher, task }: { cipher: RsaCipherController; task: R
 export function RsaWorkspace({
   cipher,
   verification,
+  signatureDraftRef,
   activeTab,
   onTabChange,
 }: {
   cipher: RsaCipherController;
   verification?: VerificationDraft;
+  signatureDraftRef?: Ref<boolean>;
   activeTab?: RsaTab;
   onTabChange?: (tab: RsaTab) => void;
 }) {
@@ -448,7 +450,22 @@ export function RsaWorkspace({
     onTabChange?.(next);
   };
   const signature = useRsaSignature(cipher, tab === "signature", verification);
-  useBeforeUnload(Boolean(signature.message || signature.signature || signature.result));
+  const hasSignatureDraft = Boolean(signature.message || signature.signature || signature.result);
+  useBeforeUnload(hasSignatureDraft);
+  useImperativeHandle(signatureDraftRef, () => hasSignatureDraft, [hasSignatureDraft]);
+  const keyForm = useRef<HTMLFormElement>(null);
+  const signaturePanel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (cipher.statuses.key === "error")
+      keyForm.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus();
+  }, [cipher.statuses.key, fieldErrors]);
+  useLayoutEffect(() => {
+    if (!verification) return;
+    const submit =
+      signaturePanel.current?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    submit?.focus({ preventScroll: true });
+    submit?.scrollIntoView?.({ block: "center", behavior: "instant" });
+  }, [verification]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pemPanel = useRef<RsaPemPanelHandle | null>(null);
   const signatureTab = tab === "signature";
@@ -525,6 +542,7 @@ export function RsaWorkspace({
           <button
             className="button button--secondary"
             type="button"
+            data-confirm-reset="Đặt lại sẽ xóa khóa, dữ liệu và kết quả ở cả ba tab RSA (Mã hóa / Giải mã, Chữ ký số nguyên và Chữ ký PEM). Tiếp tục?"
             onClick={() => {
               signature.reset();
               cipher.resetAll();
@@ -606,6 +624,7 @@ export function RsaWorkspace({
             </div>
             {cipher.keySource === "generate" ? (
               <form
+                ref={keyForm}
                 className="rsa__key-form"
                 noValidate
                 onSubmit={(event) => {
@@ -636,10 +655,11 @@ export function RsaWorkspace({
                 <div className="rsa__fields">
                   {(["p", "q", "e"] as const).map((field) => (
                     <label className="rsa__field" key={field}>
-                      <span>
+                      <span id={`rsa-${field}-label`}>
                         {field === "e" ? "e · số mũ công khai" : `${field} · số nguyên tố`}
                       </span>
                       <input
+                        aria-labelledby={`rsa-${field}-label`}
                         value={draft[field]}
                         inputMode="numeric"
                         autoComplete="off"
@@ -737,6 +757,7 @@ export function RsaWorkspace({
         />
       </div>
       <div
+        ref={signaturePanel}
         id="rsa-panel-signature"
         role="tabpanel"
         aria-labelledby="rsa-tab-signature"

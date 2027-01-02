@@ -20,13 +20,21 @@ export function validateTextFile(file: File | null, maximum = MAX_TEXT_FILE_BYTE
   return null;
 }
 
-export async function readTextFile(file: File): Promise<string> {
-  if (typeof file.text === "function") return file.text();
-
-  return new Promise<string>((resolve, reject) => {
+export async function fileBytes(file: File): Promise<ArrayBuffer> {
+  if (typeof file.arrayBuffer === "function") return file.arrayBuffer();
+  return new Promise<ArrayBuffer>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onload = () => {
+      if (reader.result instanceof ArrayBuffer) resolve(reader.result);
+      else reject(new Error("File read did not return bytes."));
+    };
     reader.onerror = () => reject(reader.error);
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   });
+}
+
+export const FILE_READ_ERROR = "Không đọc được file. Hãy lưu lại dưới dạng UTF-8 rồi chọn lại.";
+
+export async function readTextFile(file: File): Promise<string> {
+  return new TextDecoder("utf-8", { fatal: true }).decode(await fileBytes(file));
 }

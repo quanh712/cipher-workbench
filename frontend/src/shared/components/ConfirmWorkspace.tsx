@@ -44,10 +44,11 @@ export function ConfirmWorkspace({
               Boolean(element.textContent?.trim()),
             ));
         if (
-          hasContent &&
+          (button.dataset.confirmReset || hasContent) &&
           !window.confirm(
             label.startsWith("Đặt lại")
-              ? "Đặt lại sẽ xóa nội dung, cấu hình và kết quả trong phần đang đặt lại. Tiếp tục?"
+              ? (button.dataset.confirmReset ??
+                  "Đặt lại sẽ xóa nội dung, cấu hình và kết quả trong phần đang đặt lại. Tiếp tục?")
               : "Tạo ví dụ sẽ thay nội dung, cấu hình và kết quả trong phần đang đặt lại. Tiếp tục?",
           )
         ) {

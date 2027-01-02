@@ -112,7 +112,9 @@ describe("useAffineCipher", () => {
   it("waits for file content, strips one BOM and previews through the gateway", async () => {
     const deferred = createDeferred<string>();
     const file = new File(["placeholder"], "message.txt", { type: "text/plain" });
-    Object.defineProperty(file, "text", { value: () => deferred.promise });
+    Object.defineProperty(file, "arrayBuffer", {
+      value: async () => new TextEncoder().encode(await deferred.promise).buffer,
+    });
     const gateway = createAffineGateway();
     const { result } = renderHook(() => useAffineCipher(gateway));
 
@@ -145,7 +147,9 @@ describe("useAffineCipher", () => {
 
   it("blocks processing and explains a client file read failure", async () => {
     const file = new File(["unreadable"], "message.txt", { type: "text/plain" });
-    Object.defineProperty(file, "text", { value: () => Promise.reject(new Error("read failed")) });
+    Object.defineProperty(file, "arrayBuffer", {
+      value: () => Promise.reject(new Error("read failed")),
+    });
     const gateway = createAffineGateway();
     const { result } = renderHook(() => useAffineCipher(gateway));
 
@@ -156,7 +160,9 @@ describe("useAffineCipher", () => {
     });
     await act(async () => result.current.setFile(file));
 
-    expect(result.current.inputError).toBe("Không thể đọc nội dung file. Vui lòng chọn lại file.");
+    expect(result.current.inputError).toBe(
+      "Không đọc được file. Hãy lưu lại dưới dạng UTF-8 rồi chọn lại.",
+    );
     expect(result.current.processingStatus).toBe("error");
     expect(result.current.canSubmit).toBe(false);
     expect(gateway.previewFile).not.toHaveBeenCalled();
@@ -167,8 +173,12 @@ describe("useAffineCipher", () => {
     const secondRead = createDeferred<string>();
     const firstFile = new File(["first"], "first.txt", { type: "text/plain" });
     const secondFile = new File(["second"], "second.txt", { type: "text/plain" });
-    Object.defineProperty(firstFile, "text", { value: () => firstRead.promise });
-    Object.defineProperty(secondFile, "text", { value: () => secondRead.promise });
+    Object.defineProperty(firstFile, "arrayBuffer", {
+      value: async () => new TextEncoder().encode(await firstRead.promise).buffer,
+    });
+    Object.defineProperty(secondFile, "arrayBuffer", {
+      value: async () => new TextEncoder().encode(await secondRead.promise).buffer,
+    });
     const { result } = renderHook(() => useAffineCipher(createAffineGateway()));
 
     let firstOperation!: Promise<void>;

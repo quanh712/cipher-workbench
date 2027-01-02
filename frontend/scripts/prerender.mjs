@@ -25,7 +25,11 @@ try {
   if (!html.includes(placeholder)) throw new Error("Missing empty application root in built HTML");
   await writeFile(
     path,
-    html.replace(placeholder, () => `<div id="root">${render()}</div>`),
+    html.replace(
+      placeholder,
+      () =>
+        `<div id="app-loading" role="status">Đang tải công cụ…</div><div id="root" inert>${render()}</div>`,
+    ),
   );
   log("Prerendered initial workspace into dist/index.html");
 } finally {

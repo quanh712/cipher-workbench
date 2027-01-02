@@ -25,10 +25,9 @@ export async function readApiJson(response: Response, maxBytes = Infinity): Prom
   return cached.value;
 }
 let sequence = 0;
-export interface HistoryContext {
-  source: "file";
-  inputLength: number;
-}
+export type HistoryContext =
+  | { source: "file"; inputLength: number; dhSide?: never }
+  | { dhSide: "A" | "B"; source?: never; inputLength?: never };
 /** Record only an allowlist: no request objects, keys, traces or uploaded content are persisted. */
 async function recordedFetch(
   url: string,
@@ -156,6 +155,14 @@ async function recordedFetch(
     succeeded: !failure && response.ok && body.success !== false,
     durationMs: Math.max(0, Date.now() - started),
   } as BrowserHistoryRow;
+  if (
+    algorithm === "rsa" &&
+    (operation === "encrypt" || operation === "decrypt") &&
+    (request.inputType === "number" || request.inputType === "text")
+  )
+    row.rsaInput = request.inputType;
+  if (algorithm === "dh" && (context?.dhSide === "A" || context?.dhSide === "B"))
+    row.dhSide = context.dhSide;
   if (algorithm === "rsa" && (operation === "sign" || operation === "verify")) {
     const key = object(result.publicKey);
     const payload: Record<string, unknown> = {

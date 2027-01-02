@@ -2,12 +2,14 @@ import { useMemo, useRef, useState } from "react";
 import { CipherApiError } from "../../../shared/services/cipherApi";
 import type { CipherMode, InputType, NoticeState } from "../../../shared/types/cipher";
 import { saveBlob } from "../../../shared/utils/download";
-import { MAX_TEXT_FILE_BYTES, readTextFile } from "../../../shared/utils/textFileValidation";
+import {
+  FILE_READ_ERROR,
+  MAX_TEXT_FILE_BYTES,
+  readTextFile,
+} from "../../../shared/utils/textFileValidation";
 import type { AffineGateway } from "../services/affineGateway";
 import type { AffineKeySnapshot, AffineResultSnapshot, ProcessingStatus } from "../types/cipher";
 import { validateAffineInput, validateAffineKeyPair } from "../utils/validation";
-
-const FILE_READ_ERROR = "Không thể đọc nội dung file. Vui lòng chọn lại file.";
 
 function userFacingError(error: unknown) {
   return error instanceof CipherApiError
@@ -35,7 +37,8 @@ export function useAffineCipher(gateway: AffineGateway) {
 
   const keyValidation = useMemo(() => validateAffineKeyPair(a, b, inputType), [a, b, inputType]);
   const inputError = useMemo(
-    () => fileReadError ?? validateAffineInput(inputType, text, file),
+    () =>
+      (inputType === "file" ? fileReadError : null) ?? validateAffineInput(inputType, text, file),
     [file, fileReadError, inputType, text],
   );
   const isBusy = isLoading || isReadingFile;
@@ -104,7 +107,7 @@ export function useAffineCipher(gateway: AffineGateway) {
     try {
       const content = await readTextFile(nextFile);
       if (fileReadVersion.current === readVersion) {
-        setFileText(content.replace(/^\uFEFF/, ""));
+        setFileText(content);
       }
     } catch {
       if (fileReadVersion.current === readVersion) {

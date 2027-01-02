@@ -196,6 +196,7 @@ export async function postDh<T>(
   payload: ObjectValue | FormData,
   signal: AbortSignal,
   parse: (dto: ObjectValue) => T,
+  side?: "A" | "B",
 ): Promise<T> {
   signal.throwIfAborted();
   const controller = new AbortController();
@@ -219,16 +220,20 @@ export async function postDh<T>(
       (async () => {
         let response: Response;
         try {
-          response = await browserHistoryFetch(`/api/dh/${path}`, {
-            method: "POST",
-            headers:
-              payload instanceof FormData
-                ? { Accept: "application/json" }
-                : { "Content-Type": "application/json", Accept: "application/json" },
-            body: payload instanceof FormData ? payload : JSON.stringify(payload),
-            cache: "no-store",
-            signal: controller.signal,
-          });
+          response = await browserHistoryFetch(
+            `/api/dh/${path}`,
+            {
+              method: "POST",
+              headers:
+                payload instanceof FormData
+                  ? { Accept: "application/json" }
+                  : { "Content-Type": "application/json", Accept: "application/json" },
+              body: payload instanceof FormData ? payload : JSON.stringify(payload),
+              cache: "no-store",
+              signal: controller.signal,
+            },
+            side ? { dhSide: side } : undefined,
+          );
         } catch {
           if (controller.signal.aborted) throw controller.signal.reason;
           throw new DiffieHellmanGatewayError(NETWORK, "NETWORK_ERROR");

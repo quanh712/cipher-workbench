@@ -1711,6 +1711,22 @@ textarea::placeholder {
   box-shadow: 0 14px 36px var(--toast-shadow);
   animation: toast-in 160ms ease-out;
 }
+#app-loading {
+  position: fixed;
+  inset: 0 0 auto;
+  background: var(--surface);
+  text-align: center;
+  padding: 12px;
+  z-index: 50;
+}
+#root[inert] .algorithm-section {
+  opacity: 0.55;
+}
+.notice.storage-warning {
+  top: 12px;
+  bottom: auto;
+  right: 16px;
+}
 .notice--success {
   border-color: var(--success-border);
   background: var(--success-surface);

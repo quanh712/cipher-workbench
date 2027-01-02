@@ -100,6 +100,7 @@ describe("linked DH practice and Caesar", () => {
     expect(dhOperations.caesar).toHaveBeenLastCalledWith(
       { q: "23", privateKey: "15", otherPublicKey: "8", action: "encrypt", data: "Hello World" },
       expect.any(AbortSignal),
+      "B",
     );
     expect(gateway.exchange).not.toHaveBeenCalled();
     select("A");
@@ -111,6 +112,7 @@ describe("linked DH practice and Caesar", () => {
     expect(dhOperations.caesar).toHaveBeenLastCalledWith(
       { q: "23", privateKey: "6", otherPublicKey: "19", action: "encrypt", data: "Hello World" },
       expect.any(AbortSignal),
+      "A",
     );
     fireEvent.click(
       within(screen.getByRole("region", { name: "Kết quả thực hành bên A" })).getByRole("button", {
@@ -153,6 +155,7 @@ describe("linked DH practice and Caesar", () => {
       1,
       { q: "23", alpha: "5" },
       expect.any(AbortSignal),
+      "A",
     );
     select("A");
     vi.mocked(dhOperations.sharedSecret).mockResolvedValue({
@@ -165,6 +168,7 @@ describe("linked DH practice and Caesar", () => {
     expect(dhOperations.sharedSecret).toHaveBeenCalledWith(
       { q: "23", privateKey: "6", otherPublicKey: "19" },
       expect.any(AbortSignal),
+      "A",
     );
     change("Số mũ riêng X_B", "17");
     expect(screen.getByText("Khóa công khai Y_A")).toBeVisible();
@@ -205,6 +209,7 @@ describe("linked DH practice and Caesar", () => {
     expect(dhOperations.caesar).toHaveBeenCalledWith(
       { q: "23", privateKey: "6", otherPublicKey: "19", action: "encrypt", data: "Hello World" },
       expect.any(AbortSignal),
+      "A",
     );
     fireEvent.click(within(output()).getByRole("tab", { name: "Phân tích" }));
     expect(within(output()).getByText("2 mod 26 = 2")).toBeVisible();
@@ -216,6 +221,7 @@ describe("linked DH practice and Caesar", () => {
     expect(dhOperations.caesar).toHaveBeenLastCalledWith(
       { q: "23", privateKey: "15", otherPublicKey: "8", action: "encrypt", data: "Hello World" },
       expect.any(AbortSignal),
+      "B",
     );
     change("Số nguyên tố q", "353");
     expect(screen.getByRole("button", { name: "Mã hóa bằng khóa chung" })).toBeDisabled();
@@ -277,6 +283,7 @@ describe("linked DH practice and Caesar", () => {
     expect(dhOperations.caesar).toHaveBeenCalledWith(
       { q: "23", privateKey: "6", otherPublicKey: "19", action: "encrypt", file },
       expect.any(AbortSignal),
+      "A",
     );
     click("Tải kết quả");
     expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), "dh-caesar.encrypted.txt");
@@ -315,4 +322,14 @@ describe("linked DH practice and Caesar", () => {
     await within(output()).findByRole("alert");
     expect(within(output()).getByRole("alert")).toHaveTextContent("không khớp khóa chung");
   });
+});
+
+it("warns before unloading a nested Caesar draft until the user clears it", () => {
+  setup();
+  const canLeave = () => window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  expect(canLeave()).toBe(true);
+  change("Văn bản Caesar", "Nháp");
+  expect(canLeave()).toBe(false);
+  change("Văn bản Caesar", "");
+  expect(canLeave()).toBe(true);
 });
